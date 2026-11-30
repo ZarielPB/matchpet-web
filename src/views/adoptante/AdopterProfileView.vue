@@ -40,6 +40,7 @@
                   <input
                     id="full-name"
                     v-model="fullName"
+                    v-input-filter="'name'"
                     type="text"
                     required
                     maxlength="80"
@@ -74,15 +75,10 @@
               <h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-[#8F6349]">Ubicación y Contacto</h2>
               <div>
                 <label for="city" class="form-label">Ciudad *</label>
-                <input
-                  id="city"
-                  v-model="form.city"
-                  type="text"
-                  maxlength="60"
-                  class="form-input"
-                  :class="{ '!border-alert': errors.city }"
-                  placeholder="Ej. La Paz"
-                />
+                <select id="city" v-model="form.city" required class="form-input" :class="{ '!border-alert': errors.city }">
+                  <option value="" disabled>Selecciona tu ciudad</option>
+                  <option v-for="c in cityOptions" :key="c" :value="c">{{ c }}</option>
+                </select>
                 <p v-if="errors.city" class="mt-1 text-xs text-alert">{{ errors.city }}</p>
               </div>
             </section>
@@ -226,9 +222,12 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/authStore'
 import { supabase } from '../../services/supabaseClient'
 import { translateDbError } from '../../utils/errorMessages'
-import { validateName, validateText } from '../../utils/validators'
+import { validateName, validateText, CITIES } from '../../utils/validators'
 import DashboardLayout from '../../components/layout/DashboardLayout.vue'
 import PushToggle from '../../components/ui/PushToggle.vue'
+
+// Si el perfil trae una ciudad antigua fuera de la lista, se conserva como opción hasta que la cambie.
+const cityOptions = computed(() => (form.city && !CITIES.includes(form.city) ? [form.city, ...CITIES] : CITIES))
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -237,7 +236,7 @@ const fullName = ref(authStore.profile?.full_name || '')
 
 const initials = computed(() => {
   const name = fullName.value.trim()
-  if (!name) return '🐾'
+  if (!name) return 'A'
   return name
     .split(/\s+/)
     .slice(0, 2)
@@ -315,14 +314,6 @@ async function handleSave() {
   if (!validate()) return
   loading.value = true
   try {
-    // El nombre vive en `profiles`; antes el campo era editable pero nunca se guardaba.
-    const { error: nameError } = await supabase
-      .from('profiles')
-      .update({ full_name: fullName.value.trim().replace(/\s+/g, ' ') })
-      .eq('id', userId())
-    if (nameError) throw nameError
-    await authStore.fetchProfile(userId())
-
     const { error } = await supabase
       .from('adopter_profiles')
       .upsert({
@@ -338,7 +329,18 @@ async function handleSave() {
       }, { onConflict: 'user_id' })
     if (error) throw error
     await authStore.loadAdopterProfile()
-    successMsg.value = '¡Perfil guardado correctamente!'
+
+    // El nombre vive en `profiles` y se guarda después: si falla, el aviso lo dice sin dar todo por perdido.
+    const { error: nameError } = await supabase
+      .from('profiles')
+      .update({ full_name: fullName.value.trim().replace(/\s+/g, ' ') })
+      .eq('id', userId())
+    if (nameError) {
+      storeError.value = `Tus datos se guardaron, pero no se pudo actualizar el nombre: ${translateDbError(nameError)}`
+      return
+    }
+    await authStore.fetchProfile(userId())
+    successMsg.value = 'Perfil guardado correctamente.'
   } catch (e) {
     storeError.value = translateDbError(e)
   } finally {

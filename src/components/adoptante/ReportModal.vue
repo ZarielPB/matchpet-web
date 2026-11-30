@@ -1,6 +1,6 @@
 <template>
   <Transition name="mp-modal">
-    <div v-if="adoption" class="fixed inset-0 z-[60] flex items-center justify-center bg-[#040404]/50 px-4" role="dialog" aria-modal="true" aria-labelledby="report-title">
+    <div v-if="adoption" class="fixed inset-0 z-[60] flex items-center justify-center bg-[#040404]/50 px-4" role="dialog" v-modal="() => emit('close')" aria-modal="true" aria-labelledby="report-title">
       <div class="mp-modal-panel w-full max-w-md rounded-2xl border border-[#A3AEB9]/20 bg-white p-6 shadow-xl">
         <h2 id="report-title" class="font-display text-lg font-bold text-[#040404]">Reportar un problema o duda</h2>
         <p class="mt-1 text-sm text-ink-soft">

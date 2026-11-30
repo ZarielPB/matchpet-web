@@ -67,6 +67,8 @@ const dbErrorByCode = {
   '22P02': 'El identificador ingresado no es válido.',
   // P0001: error de plpgsql en tiempo de ejecución (p. ej. trigger que toca
   // una columna inexistente). Indica que una migración quedó a medias.
+  'P0002': 'No se encontró el registro solicitado.',
+  '22023': 'El valor enviado no es válido.',
   'P0001': 'Error interno en un trigger de la base de datos. Revisa las migraciones.',
 
   // --- Códigos propios de PostgREST ----------------------------------------

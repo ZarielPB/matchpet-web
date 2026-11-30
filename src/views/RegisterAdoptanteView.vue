@@ -80,18 +80,19 @@
               <h1 class="text-[28px] leading-[32px] font-extrabold tracking-tight text-primary">Crear Cuenta</h1>
               <p class="text-sm text-ink-soft mt-1 flex items-center gap-1">
                 <span>Registro como Adoptante</span>
-                <span class="text-primary text-[16px]">🐾</span>
+                <span class="text-primary text-[16px]"><span class="material-symbols-outlined" aria-hidden="true">pets</span></span>
               </p>
             </div>
 
             <!-- Campos del formulario -->
-            <form class="flex flex-col gap-4" @submit.prevent="handleRegister">
+            <form class="flex flex-col gap-4" novalidate @submit.prevent="handleRegister">
+              <FormProgress :done="progress" :total="PROGRESS_TOTAL" />
               <!-- Nombre Completo -->
               <div class="flex flex-col gap-1.5">
                 <label class="mp-label" for="nombre">Nombre Completo</label>
                 <div class="relative">
                   <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">person</span>
-                  <input v-model="fullName" id="nombre" name="nombre" type="text" required maxlength="80" autocomplete="name" @blur="validateField('fullName')" @input="fieldErrors.fullName = ''" class="mp-input" placeholder="Ej: Fernando Rojas" />
+                  <input v-model="fullName" v-input-filter="'name'" id="nombre" name="nombre" type="text" required maxlength="80" autocomplete="name" @blur="validateField('fullName')" @input="validateField('fullName')" class="mp-input" placeholder="Ej: Fernando Rojas" />
                 </div>
                 <p v-if="fieldErrors.fullName" class="text-xs text-alert" role="alert">{{ fieldErrors.fullName }}</p>
               </div>
@@ -102,7 +103,7 @@
                   <label class="mp-label" for="celular">Celular</label>
                   <div class="relative">
                     <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">smartphone</span>
-                    <input v-model="phone" id="celular" name="celular" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" @blur="validateField('phone')" @input="fieldErrors.phone = ''" class="mp-input" placeholder="Ej: 70000000" />
+                    <input v-model="phone" v-input-filter="'phone'" id="celular" name="celular" type="tel" inputmode="tel" required maxlength="13" autocomplete="tel" @blur="validateField('phone')" @input="validateField('phone')" class="mp-input" placeholder="Ej: 70000000" />
                   </div>
                   <p v-if="fieldErrors.phone" class="text-xs text-alert" role="alert">{{ fieldErrors.phone }}</p>
                 </div>
@@ -110,7 +111,7 @@
                   <label class="mp-label" for="correo">Correo electrónico</label>
                   <div class="relative">
                     <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">mail</span>
-                    <input v-model="email" id="correo" @blur="validateField('email')" @input="fieldErrors.email = ''" name="correo" type="email" required class="mp-input" placeholder="ejemplo@correo.com" />
+                    <input v-model="email" id="correo" @blur="validateField('email')" @input="validateField('email')" name="correo" type="email" required class="mp-input" placeholder="ejemplo@correo.com" />
                   </div>
 <p v-if="fieldErrors.email" class="text-xs text-alert" role="alert">{{ fieldErrors.email }}</p>
                 </div>
@@ -124,16 +125,17 @@
                     <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">lock</span>
                     <input
                       v-model="password"
+                      v-no-clip
                       id="password"
                       @blur="validateField('password')"
-                      @input="fieldErrors.password = ''"
+                      @input="validateField('password'); if (confirmPassword) validateField('confirm')"
                       name="password"
                       :type="showPassword ? 'text' : 'password'"
                       required
                       minlength="8"
                       autocomplete="new-password"
                       class="mp-input-pass"
-                      placeholder="Mínimo 8 caracteres"
+                      placeholder="Letras y números, mínimo 8"
                     />
                     <button
                       type="button"
@@ -152,9 +154,10 @@
                     <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">lock_reset</span>
                     <input
                       v-model="confirmPassword"
+                      v-no-clip.paste
                       id="confirm_password"
                       @blur="validateField('confirm')"
-                      @input="fieldErrors.confirm = ''"
+                      @input="validateField('confirm')"
                       name="confirm_password"
                       :type="showConfirm ? 'text' : 'password'"
                       required
@@ -178,7 +181,7 @@
 
               <!-- Checkbox términos (obligatorio) -->
               <label class="flex items-start gap-3 mt-1 cursor-pointer select-none group">
-                <input v-model="acceptedTerms" @change="fieldErrors.terms = ''" type="checkbox" class="mt-1 h-4 w-4 rounded text-primary focus:ring-primary cursor-pointer accent-primary" />
+                <input v-model="acceptedTerms" @change="validateField('terms')" type="checkbox" class="mt-1 h-4 w-4 rounded text-primary focus:ring-primary cursor-pointer accent-primary" />
                 <span class="text-sm text-ink-soft group-hover:text-ink transition-colors">
                   Acepto los <span class="text-primary font-semibold">términos y condiciones</span> de adopción responsable
                 </span>
@@ -273,9 +276,10 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
+import FormProgress from '../components/ui/FormProgress.vue'
 import { validateEmail, validatePassword, validateConfirm, validateName, validatePhone } from '../utils/validators'
 
 const router = useRouter()
@@ -301,6 +305,16 @@ function validateField(name) {
     : validateConfirm(password.value, confirmPassword.value)
   return !fieldErrors[name]
 }
+// Barra de avance: cuenta los datos que ya cumplen su regla (no los que solo tienen texto).
+const PROGRESS_TOTAL = 6
+const progress = computed(() => [
+  !validateName(fullName.value, 'El nombre'),
+  !validatePhone(phone.value),
+  !validateEmail(email.value),
+  !validatePassword(password.value),
+  !validateConfirm(password.value, confirmPassword.value),
+  acceptedTerms.value
+].filter(Boolean).length)
 const showPassword = ref(false)
 const showConfirm = ref(false)
 
@@ -315,8 +329,7 @@ const handleRegister = async () => {
     if (authStore.isAuthenticated) {
       router.push('/adoptante/perfil')
     } else {
-      alert('¡Registro exitoso! Revisa tu correo para confirmar.')
-      router.push('/login')
+      router.push({ path: '/login', query: { registrado: 'adoptante' } })
     }
   }
 }

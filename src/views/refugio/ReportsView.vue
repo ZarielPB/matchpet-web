@@ -6,7 +6,7 @@
         <span v-if="pendingCount" class="font-semibold text-[#040404]">{{ pendingCount }} pendiente{{ pendingCount === 1 ? '' : 's' }}.</span>
       </p>
 
-      <div v-if="flash" class="mp-fade-up mb-4 rounded-xl border border-[#E1A16C]/40 bg-[#FCD8B8]/40 px-4 py-3 text-sm font-medium text-[#040404]" role="status">✅ {{ flash }}</div>
+      <div v-if="flash" class="mp-fade-up mb-4 rounded-xl border border-[#E1A16C]/40 bg-[#FCD8B8]/40 px-4 py-3 text-sm font-medium text-[#040404]" role="status"><span class="material-symbols-outlined mr-1 align-middle text-[18px]" aria-hidden="true">check_circle</span>{{ flash }}</div>
 
       <div class="mb-5 flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
         <button
@@ -63,6 +63,7 @@
 </template>
 
 <script setup>
+import { formatDate } from '../../utils/dates'
 import { computed, onMounted, ref } from 'vue'
 import DashboardLayout from '../../components/layout/DashboardLayout.vue'
 import AttachmentPreview from '../../components/ui/AttachmentPreview.vue'
@@ -90,10 +91,6 @@ const badge = (status) => BADGES[status] || BADGES.pendiente
 const filtered = computed(() => (filter.value === 'todos' ? store.reports : store.reports.filter((r) => r.status === filter.value)))
 const pendingCount = computed(() => store.reports.filter((r) => r.status === 'pendiente').length)
 
-function formatDate(raw) {
-  const d = new Date(raw)
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('es-BO', { day: '2-digit', month: 'short', year: 'numeric' })
-}
 
 function onDone(message) {
   toRespond.value = null

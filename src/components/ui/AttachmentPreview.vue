@@ -18,10 +18,15 @@ const props = defineProps({ path: { type: String, default: null }, loader: { typ
 const store = useFollowUpStore()
 const url = ref(null)
 const loading = ref(!!props.path)
-const isVideo = computed(() => /\.(mp4|webm)$/i.test(props.path || ''))
+// El tipo real lo da el servidor (Content-Type); la extensión solo es el respaldo si no responde.
+const mime = ref('')
+const isVideo = computed(() => (mime.value ? mime.value.startsWith('video/') : /\.(mp4|webm)$/i.test(props.path || '')))
 
 onMounted(async () => {
-  if (props.path) url.value = await (props.loader || store.getAttachmentUrl)(props.path)
+  if (props.path) {
+    url.value = await (props.loader || store.getAttachmentUrl)(props.path)
+    if (url.value) mime.value = await fetch(url.value, { method: 'HEAD' }).then((r) => r.headers.get('content-type') || '').catch(() => '')
+  }
   loading.value = false
 })
 </script>

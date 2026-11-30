@@ -22,6 +22,7 @@
 </template>
 
 <script setup>
+import { parseDate, formatDate } from '../../utils/dates'
 import { FOLLOW_UP_TYPES } from '../../stores/followUpStore'
 
 defineProps({
@@ -32,14 +33,7 @@ defineProps({
 const meta = (type) => FOLLOW_UP_TYPES.find((t) => t.value === type) || { label: type, icon: 'edit_note' }
 
 // noted_at es DATE (YYYY-MM-DD): se parsea como fecha local para no desfasar el día.
-function parse(raw) {
-  const [y, m, d] = String(raw).split('-').map(Number)
-  return new Date(y, m - 1, d)
-}
-function formatDate(raw) {
-  const d = parse(raw)
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('es-BO', { day: '2-digit', month: 'short', year: 'numeric' })
-}
+const parse = (raw) => parseDate(raw) || new Date(NaN)
 function isFuture(raw) {
   const today = new Date()
   today.setHours(0, 0, 0, 0)

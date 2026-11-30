@@ -1,7 +1,11 @@
 <template>
   <article
-    class="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#A3AEB9]/20 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+    tabindex="0"
+    :aria-label="`Ver detalle de ${pet.name}`"
+    class="group flex h-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8F6349] flex-col overflow-hidden rounded-2xl border border-[#A3AEB9]/20 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
     @click="onOpen"
+    @keydown.enter.self="onOpen"
+    @keydown.space.self.prevent="onOpen"
   >
     <!-- Imagen -->
     <div class="relative aspect-[4/3] w-full overflow-hidden rounded-t-2xl bg-[#FCD8B8]/30">
@@ -12,7 +16,7 @@
         class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         loading="lazy"
       />
-      <div v-else class="flex h-full w-full items-center justify-center text-4xl text-ink-soft">🐾</div>
+      <div v-else class="flex h-full w-full items-center justify-center text-4xl text-ink-soft"><span class="material-symbols-outlined" aria-hidden="true">pets</span></div>
 
       <!-- Estado (visible para el panel del refugio) -->
       <span
@@ -60,7 +64,7 @@
       <div class="mt-3 flex flex-wrap gap-2 text-xs">
         <span class="rounded-full bg-[#FCD8B8] px-2.5 py-1 font-semibold text-[#8F6349]">{{ sizeLabel }}</span>
         <span v-if="pet.shelters?.city" class="rounded-full bg-[#FCD8B8] px-2.5 py-1 font-semibold text-[#8F6349]">
-          📍 {{ pet.shelters.city }}
+          {{ pet.shelters.city }}
         </span>
       </div>
 
@@ -114,6 +118,7 @@
 </template>
 
 <script setup>
+import { formatDate } from '../../utils/dates'
 import { computed } from 'vue'
 import { formatAge } from '../../utils/validators'
 import { checkStatusTransition, STATUS_LABEL } from '../../stores/petStore'
@@ -127,8 +132,8 @@ const props = defineProps({
 const emit = defineEmits(['open', 'toggle-favorite', 'edit', 'change-status', 'delete'])
 
 const speciesLabel = computed(() => {
-  const map = { perro: '🐶 Perro', gato: '🐱 Gato', otro: '🐾 Otro' }
-  return map[props.pet.species] || '🐾 Mascota'
+  const map = { perro: 'Perro', gato: 'Gato', otro: 'Otro' }
+  return map[props.pet.species] || 'Mascota'
 })
 
 const sizeLabel = computed(() => {
@@ -152,13 +157,7 @@ const availableStatuses = computed(() =>
     .filter(({ value }) => checkStatusTransition(props.pet.status, value).valid)
 )
 
-const registeredAt = computed(() => {
-  const raw = props.pet?.created_at
-  if (!raw) return 'fecha no registrada'
-  const date = new Date(raw)
-  if (Number.isNaN(date.getTime())) return 'fecha no registrada'
-  return date.toLocaleDateString('es-BO', { day: '2-digit', month: 'short', year: 'numeric' })
-})
+const registeredAt = computed(() => (props.pet?.created_at ? formatDate(props.pet.created_at) : 'fecha no registrada'))
 
 const statusBadgeClass = computed(() => {
   const map = {

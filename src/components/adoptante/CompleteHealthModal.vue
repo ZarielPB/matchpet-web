@@ -1,6 +1,6 @@
 <template>
   <Transition name="mp-modal">
-    <div v-if="record" class="fixed inset-0 z-[60] flex items-center justify-center bg-[#040404]/50 px-4" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+    <div v-if="record" class="fixed inset-0 z-[60] flex items-center justify-center bg-[#040404]/50 px-4" role="dialog" v-modal="() => emit('close')" aria-modal="true" aria-labelledby="complete-title">
       <div class="mp-modal-panel w-full max-w-md rounded-2xl border border-[#A3AEB9]/20 bg-white p-6 shadow-xl">
         <h2 id="complete-title" class="font-display text-lg font-bold text-[#040404]">Marcar como completada</h2>
         <p class="mt-1 text-sm text-ink-soft"><strong>{{ record.vaccine_name }}</strong> · {{ petName }}</p>

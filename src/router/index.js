@@ -128,7 +128,7 @@ function dashboardFor(role) {
   return { name: 'Home' }
 }
 
-// 🛡️ GUARD GLOBAL DE NAVEGACIÓN (HU-07: autenticación · HU-08: roles)
+// GUARD GLOBAL DE NAVEGACIÓN (HU-07: autenticación · HU-08: roles)
 // Espera a que Supabase restaure la sesión (HU-09 CA#2) antes de decidir, de
 // modo que un F5 sobre una ruta protegida no expulsa al usuario.
 router.beforeEach(async (to, from, next) => {
@@ -162,7 +162,8 @@ router.beforeEach(async (to, from, next) => {
     authStore.isAuthenticated &&
     (to.name === 'Login' || to.name === 'RegisterAdoptante' || to.name === 'RegisterRefugio')
   ) {
-    return next(dashboardFor(authStore.userRole))
+    // mismo destino que tras iniciar sesión: el adoptante al catálogo, el refugio a su panel
+    return next(authStore.userRole === 'adoptante' ? { path: '/catalogo' } : dashboardFor(authStore.userRole))
   }
 
   next()

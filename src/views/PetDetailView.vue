@@ -19,9 +19,17 @@
         </div>
       </div>
 
-      <!-- Error / no encontrada -->
+      <!-- Fallo de carga (red, permisos): no se confunde con «no existe» -->
+      <div v-else-if="!pet && !petStore.petNotFound" class="text-center py-20 bg-white rounded-2xl shadow-sm border border-[#A3AEB9]/20" role="alert">
+        <span class="material-symbols-outlined text-[48px] text-primary-deep" aria-hidden="true">cloud_off</span>
+        <h1 class="mt-2 text-xl font-bold text-[#040404] font-display">No pudimos cargar la mascota</h1>
+        <p class="text-sm text-ink-soft mt-2">{{ petStore.error || 'Revisa tu conexión e inténtalo de nuevo.' }}</p>
+        <button type="button" class="mt-6 px-6 py-2.5 bg-brand-primary text-brand-dark rounded-lg text-sm font-bold hover:bg-primary-hover transition-colors" @click="loadPet">Reintentar</button>
+      </div>
+
+      <!-- No encontrada -->
       <div v-else-if="!pet" class="text-center py-20 bg-white rounded-2xl shadow-sm border border-[#A3AEB9]/20">
-        <div class="text-6xl mb-4">🐾</div>
+        <div class="text-6xl mb-4"><span class="material-symbols-outlined" aria-hidden="true">pets</span></div>
         <h1 class="text-xl font-bold text-[#040404] font-display">Mascota no encontrada</h1>
         <p class="text-sm text-ink-soft mt-2">Es posible que ya haya sido adoptada o el enlace no sea válido.</p>
         <router-link
@@ -50,7 +58,7 @@
             class="photocard max-w-md mx-auto lg:mx-0 flex items-center justify-center aspect-[4/5]"
             :style="{ '--tilt': `${mainTilt}deg` }"
           >
-            <span class="text-6xl text-ink-soft">🐾</span>
+            <span class="text-6xl text-ink-soft"><span class="material-symbols-outlined" aria-hidden="true">pets</span></span>
           </div>
 
           <!-- Miniaturas -->
@@ -146,7 +154,7 @@
               <p class="text-sm font-medium text-[#040404]">{{ pet.shelters.shelter_name || 'Refugio' }}</p>
               <p class="text-sm text-ink-soft">{{ pet.shelters.city }}</p>
               <p v-if="pet.shelters.address" class="text-sm text-ink-soft">{{ pet.shelters.address }}</p>
-              <p v-if="pet.shelters.phone" class="text-sm text-ink-soft">📞 {{ pet.shelters.phone }}</p>
+              <p v-if="pet.shelters.phone" class="text-sm text-ink-soft">Tel. {{ pet.shelters.phone }}</p>
             </div>
           </div>
 
@@ -170,7 +178,7 @@
               :to="{ path: '/login', query: { redirect: route.fullPath } }"
               class="block w-full text-center py-3 px-4 rounded-lg text-sm font-bold text-[#040404] bg-[#FCD8B8] hover:bg-[#F0C199] transition-colors"
             >
-              🔒 Inicia sesión para solicitar la adopción
+              Inicia sesión para solicitar la adopción
             </router-link>
 
             <div
@@ -182,7 +190,7 @@
                 disabled
                 class="w-full py-3 px-4 rounded-lg text-sm font-medium text-white bg-[#A3AEB9] cursor-not-allowed"
               >
-                🏠 Solo para adoptantes
+                Solo para adoptantes
               </button>
               <span
                 class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max max-w-[90%] px-3 py-1.5 bg-[#040404] text-[#FCD8B8] text-xs rounded-md opacity-0 transition group-hover:opacity-100"
@@ -200,7 +208,7 @@
                 disabled
                 class="w-full py-3 px-4 rounded-lg text-sm font-medium text-white bg-[#A3AEB9] cursor-not-allowed"
               >
-                {{ pet.status === 'adoptada' ? '🐾 Ya fue adoptada' : '⏳ En proceso de adopción' }}
+                {{ pet.status === 'adoptada' ? 'Ya fue adoptada' : 'En proceso de adopción' }}
               </button>
               <span
                 class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max max-w-[90%] px-3 py-1.5 bg-[#040404] text-[#FCD8B8] text-xs rounded-md opacity-0 transition group-hover:opacity-100"
@@ -215,7 +223,16 @@
               to="/adoptante/perfil"
               class="block w-full text-center py-3 px-4 rounded-lg text-sm font-bold text-white bg-[#A3AEB9] hover:bg-ink-soft transition-colors"
             >
-              📝 Completa tu perfil para solicitar
+              Completa tu perfil para solicitar
+            </router-link>
+
+            <!-- Regla de negocio: sin cuestionario de compatibilidad no se solicita -->
+            <router-link
+              v-else-if="quizDone === false"
+              to="/adoptante/cuestionario"
+              class="block w-full text-center py-3 px-4 rounded-lg text-sm font-bold text-white bg-[#A3AEB9] hover:bg-ink-soft transition-colors"
+            >
+              Primero completa el cuestionario de compatibilidad
             </router-link>
 
             <router-link
@@ -223,7 +240,7 @@
               to="/adoptante/solicitudes"
               class="block w-full text-center py-3 px-4 rounded-lg text-sm font-bold text-[#040404] bg-[#FCD8B8] hover:bg-[#F0C199] transition-colors"
             >
-              ✅ Ya tienes una solicitud abierta · Ver mis solicitudes
+              Ya tienes una solicitud abierta · Ver mis solicitudes
             </router-link>
 
             <button
@@ -232,7 +249,7 @@
               class="w-full py-3 px-4 rounded-lg text-sm font-bold text-brand-dark bg-brand-primary hover:bg-primary-hover transition-colors"
               @click="openRequestModal"
             >
-              💌 Solicitar Adopción
+              Solicitar adopción
             </button>
           </div>
         </div>
@@ -241,7 +258,7 @@
 
     <!-- Modal de solicitud (HU-35) -->
     <Transition name="mp-modal">
-      <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#040404]/50 px-4" role="dialog" aria-modal="true">
+      <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#040404]/50 px-4" role="dialog" v-modal="() => (showModal = false)" aria-modal="true">
         <form class="mp-modal-panel bg-white rounded-2xl border border-[#A3AEB9]/20 shadow-xl max-w-md w-full p-6" @submit.prevent="submitRequest">
           <h2 class="font-display text-lg font-black text-[#040404]">Solicitar adopción de {{ pet?.name }}</h2>
           <label for="adoption-message" class="mp-label mt-4">Mensaje para el refugio *</label>
@@ -274,6 +291,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
 import { usePetStore, STATUS_LABEL } from '../stores/petStore'
+import { useCompatibilityStore } from '../stores/compatibilityStore'
 import { useApplicationStore, MESSAGE_MIN, MESSAGE_MAX } from '../stores/applicationStore'
 import PhotoCard from '../components/pets/PhotoCard.vue'
 import { formatAge } from '../utils/validators'
@@ -283,6 +301,8 @@ const router = useRouter()
 const authStore = useAuthStore()
 const petStore = usePetStore()
 const applicationStore = useApplicationStore()
+const compat = useCompatibilityStore()
+const quizDone = ref(null) // null = aún sin consultar
 
 const activeIndex = ref(0)
 const infoMsg = ref('')
@@ -295,7 +315,7 @@ const images = computed(() => pet.value?.images ?? [])
 const activeImage = computed(() => pet.value?.images?.[activeIndex.value] || pet.value?.images?.[0] || null)
 
 const speciesLabel = computed(() => {
-  const map = { perro: '🐶 Perro', gato: '🐱 Gato', otro: '🐾 Otro' }
+  const map = { perro: 'Perro', gato: 'Gato', otro: 'Otro' }
   return map[pet.value?.species] || 'Mascota'
 })
 
@@ -335,11 +355,13 @@ const sending = ref(false)
 async function loadApplicationState() {
   openApplication.value = false
   if (!authStore.isAuthenticated || authStore.userRole !== 'adoptante') return
-  const [, open] = await Promise.all([
+  const [, open, quiz] = await Promise.all([
     authStore.hasAdopterProfile ? null : authStore.loadAdopterProfile(),
-    applicationStore.getOpenApplication(route.params.id)
+    applicationStore.getOpenApplication(route.params.id),
+    compat.fetchAnswers()
   ])
   openApplication.value = !!open.data
+  quizDone.value = quiz.success ? !!quiz.data : null
 }
 
 // HU-28 CA#1: favorito también en el detalle.

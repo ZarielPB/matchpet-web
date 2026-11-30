@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { supabase } from '../services/supabaseClient'
 import { useAuthStore } from './authStore'
+import { extFromMime, STALE_LIST_MESSAGE } from '../utils/files'
 import { toUserError } from './petStore'
 
 export const FOLLOW_UP_TYPES = [
@@ -142,7 +143,7 @@ export const useFollowUpStore = defineStore('followUp', () => {
         p_notes: notes
       })
       if (rpcError) throw rpcError
-      await fetchShelterAdoptions()
+      if ((await fetchShelterAdoptions()).success === false) return localError(STALE_LIST_MESSAGE)
       return { success: true, data }
     } catch (e) {
       return fail(e, 'addNote')
@@ -161,7 +162,7 @@ export const useFollowUpStore = defineStore('followUp', () => {
     let path = null
     try {
       if (file) {
-        const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '')
+        const ext = extFromMime(file.type)
         path = `${useAuthStore().user?.id}/${crypto.randomUUID()}.${ext}`
         const { error: uploadError } = await supabase.storage.from(ATTACHMENT_BUCKET).upload(path, file, { upsert: false })
         if (uploadError) throw uploadError
@@ -173,7 +174,7 @@ export const useFollowUpStore = defineStore('followUp', () => {
         p_attachment_path: path
       })
       if (rpcError) throw rpcError
-      await fetchMyAdoptions()
+      if ((await fetchMyAdoptions()).success === false) return localError(STALE_LIST_MESSAGE)
       return { success: true, data }
     } catch (e) {
       if (path) await supabase.storage.from(ATTACHMENT_BUCKET).remove([path]) // no dejar huérfanos
@@ -198,7 +199,7 @@ export const useFollowUpStore = defineStore('followUp', () => {
         p_close: !!close
       })
       if (rpcError) throw rpcError
-      await fetchShelterReports()
+      if ((await fetchShelterReports()).success === false) return localError(STALE_LIST_MESSAGE)
       return { success: true, data }
     } catch (e) {
       return fail(e, 'respondReport')

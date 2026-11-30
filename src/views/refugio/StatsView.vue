@@ -103,6 +103,7 @@
 </template>
 
 <script setup>
+import { todayISO } from '../../utils/dates'
 import { computed, onMounted, ref } from 'vue'
 import { Bar, Doughnut } from 'vue-chartjs'
 import { ArcElement, BarElement, CategoryScale, Chart as ChartJS, Legend, LinearScale, Tooltip } from 'chart.js'
@@ -134,12 +135,12 @@ const to = ref('')
 const chartsError = ref('')
 const compatError = ref('')
 
-const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const iso = todayISO
 
 function presetRange(value) {
   const end = new Date()
   const start = new Date()
-  if (value === '30d') start.setDate(start.getDate() - 30)
+  if (value === '30d') start.setDate(start.getDate() - 29) // 30 días contando hoy
   else if (value === '6m') { start.setMonth(start.getMonth() - 5); start.setDate(1) }
   else start.setMonth(0, 1)
   return [iso(start), iso(end)]

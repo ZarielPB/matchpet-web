@@ -15,7 +15,7 @@
         class="fixed left-1/2 top-24 z-[60] -translate-x-1/2 rounded-xl border border-[#E1A16C]/40 bg-white px-5 py-3 text-sm font-semibold text-[#040404] shadow-lg"
         role="status"
       >
-        ✅ Sesión cerrada exitosamente
+        Sesión cerrada exitosamente
       </div>
     </Transition>
     <!-- ══════════ HEADER (STICKY) ══════════ -->
@@ -677,7 +677,7 @@
               Déjanos tu mensaje para iniciar tu proceso de adopción, registrar tu refugio o sumarte como voluntario en
               Bolivia.
             </p>
-            <form class="space-y-5" @submit.prevent="sendContact" @reset="contactMsg = ''; contactError = ''">
+            <form class="space-y-5" novalidate @submit.prevent="sendContact" @reset="contactMsg = ''; contactError = ''">
               <div>
                 <label class="block text-xs font-bold text-ink-soft uppercase tracking-wider mb-1" for="full-name">Nombre Completo</label>
                 <div class="relative">
@@ -686,13 +686,16 @@
                     class="w-full rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white pl-11 pr-4 py-3"
                     id="full-name"
                     name="full-name"
+                    @input="checkContact('name')"
                     v-model="contact.name"
+                    v-input-filter="'name'"
                     required
                     maxlength="80"
                     placeholder="Ej: Patricia Mendoza"
                     type="text"
                   >
                 </div>
+                <p v-if="cErr.name" class="mt-1 text-xs text-alert" role="alert">{{ cErr.name }}</p>
               </div>
               <div>
                 <label class="block text-xs font-bold text-ink-soft uppercase tracking-wider mb-1" for="phone">Número de Teléfono / WhatsApp</label>
@@ -702,12 +705,15 @@
                     class="w-full rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white pl-11 pr-4 py-3"
                     id="phone"
                     name="phone"
+                    @input="checkContact('phone')"
                     v-model="contact.phone"
-                    maxlength="20"
-                    placeholder="Ej: +591 70000000"
+                    v-input-filter="'phone'"
+                    maxlength="13"
+                    placeholder="Ej: +59170000000"
                     type="tel"
                   >
                 </div>
+                <p v-if="cErr.phone" class="mt-1 text-xs text-alert" role="alert">{{ cErr.phone }}</p>
               </div>
               <div>
                 <label class="block text-xs font-bold text-ink-soft uppercase tracking-wider mb-1" for="email">Correo Electrónico</label>
@@ -717,12 +723,14 @@
                     class="w-full rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white pl-11 pr-4 py-3"
                     id="email"
                     name="email"
+                    @input="checkContact('email')"
                     v-model="contact.email"
                     required
                     placeholder="ejemplo@correo.com"
                     type="email"
                   >
                 </div>
+                <p v-if="cErr.email" class="mt-1 text-xs text-alert" role="alert">{{ cErr.email }}</p>
               </div>
               <div>
                 <label class="block text-xs font-bold text-ink-soft uppercase tracking-wider mb-1" for="interest">Interés principal</label>
@@ -748,12 +756,14 @@
                   class="w-full rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white px-4 py-3"
                   id="contact-message"
                   name="message"
+                  @input="checkContact('message')"
                   v-model="contact.message"
                   required
                   rows="4"
                   maxlength="500"
                   placeholder="Cuéntanos en qué podemos ayudarte (mínimo 10 caracteres)"
                 ></textarea>
+                <p v-if="cErr.message" class="mt-1 text-xs text-alert" role="alert">{{ cErr.message }}</p>
               </div>
               <p v-if="contactError" class="text-sm text-alert" role="alert">{{ contactError }}</p>
               <p v-if="contactMsg" class="text-sm font-semibold text-primary-deep" role="status">{{ contactMsg }}</p>
@@ -850,24 +860,6 @@
                 La Paz • El Alto • Cochabamba • Santa Cruz
               </li>
             </ul>
-
-            <!-- Redes sociales con SVG (antes eran "Ig/Fb/In") -->
-            <div class="flex items-center gap-3 pt-3">
-              <a
-                v-for="social in socials"
-                :key="social.name"
-                :href="SOCIAL_URLS[social.name] || 'https://www.instagram.com/'"
-                target="_blank"
-                rel="noopener noreferrer"
-                :aria-label="social.name"
-                class="w-9 h-9 rounded-xl bg-white border border-brand-primary/20 text-brand-primary flex items-center justify-center hover:bg-brand-primary hover:text-white hover:-translate-y-0.5 transition-all duration-200"
-              >
-                <!-- INSERTAR ICONO MODERNO AQUÍ si prefieres otro set: svg oficial de la marca -->
-                <svg class="w-[18px] h-[18px] fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                  <path :d="social.path"></path>
-                </svg>
-              </a>
-            </div>
           </div>
 
           <div class="lg:col-span-3 space-y-3">
@@ -917,6 +909,7 @@
           v-if="showLey700"
           class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-6"
           role="dialog"
+          v-modal="closeLey700"
           aria-modal="true"
           aria-labelledby="ley700-title"
         >
@@ -1342,22 +1335,6 @@ const pets = [
   },
 ]
 
-const SOCIAL_URLS = { Instagram: 'https://www.instagram.com/', Facebook: 'https://www.facebook.com/', LinkedIn: 'https://www.linkedin.com/' }
-const socials = [
-  {
-    name: 'Instagram',
-    path: 'M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.8 3.8 0 01-1.38-.9 3.8 3.8 0 01-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zm0 1.98c-3.14 0-3.51.01-4.75.07-1.15.05-1.77.24-2.19.4-.55.21-.94.47-1.35.88-.41.41-.67.8-.88 1.35-.16.42-.35 1.04-.4 2.19-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.05 1.15.24 1.77.4 2.19.21.55.47.94.88 1.35.41.41.8.67 1.35.88.42.16 1.04.35 2.19.4 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c1.15-.05 1.77-.24 2.19-.4.55-.21.94-.47 1.35-.88.41-.41.67-.8.88-1.35.16-.42.35-1.04.4-2.19.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.05-1.15-.24-1.77-.4-2.19a3.6 3.6 0 00-.88-1.35 3.6 3.6 0 00-1.35-.88c-.42-.16-1.04-.35-2.19-.4-1.24-.06-1.61-.07-4.75-.07zm0 3.37a4.49 4.49 0 110 8.98 4.49 4.49 0 010-8.98zm0 7.4a2.91 2.91 0 100-5.82 2.91 2.91 0 000 5.82zm5.72-7.6a1.05 1.05 0 11-2.1 0 1.05 1.05 0 012.1 0z',
-  },
-  {
-    name: 'Facebook',
-    path: 'M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.77-3.91 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.78-1.63 1.57v1.89h2.78l-.45 2.91h-2.33V22c4.78-.76 8.44-4.92 8.44-9.94z',
-  },
-  {
-    name: 'LinkedIn',
-    path: 'M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05a3.74 3.74 0 013.37-1.85c3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 110-4.13 2.07 2.07 0 010 4.13zM7.12 20.45H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z',
-  },
-]
-
 const commitments = [
   { icon: 'cake', title: '10 a 15 años', text: 'de compañía puede darte un perro. Adoptar es pensar a largo plazo.' },
   { icon: 'pets', title: '15 a 20 años', text: 'puede vivir un gato doméstico: será parte de tu familia por mucho tiempo.' },
@@ -1519,19 +1496,22 @@ const loggedOutMsg = ref(false)
 
 // Formulario de contacto: abre el correo del usuario con la consulta ya redactada (no hay backend de mensajes).
 const contact = reactive({ name: '', phone: '', email: '', interest: 'Quiero adoptar responsablemente', message: '' })
+// Retroalimentación inmediata: cada campo dice qué le falta mientras se escribe.
+const cErr = reactive({ name: '', phone: '', email: '', message: '' })
+const contactRules = {
+  name: () => validateName(contact.name, 'El nombre'),
+  phone: () => (contact.phone.trim() ? validatePhone(contact.phone) : ''),
+  email: () => validateEmail(contact.email),
+  message: () => (contact.message.trim().length < 10 ? `El mensaje debe tener al menos 10 caracteres (te faltan ${10 - contact.message.trim().length}).` : '')
+}
+const checkContact = (field) => { cErr[field] = contactRules[field]() }
 const contactMsg = ref('')
 const contactError = ref('')
 function sendContact() {
   contactMsg.value = ''
   contactError.value = ''
-  const nameErr = validateName(contact.name, 'El nombre')
-  const emailErr = validateEmail(contact.email)
-  const phoneErr = contact.phone.trim() ? validatePhone(contact.phone) : ''
-  const msgErr = contact.message.trim().length < 10 ? 'El mensaje debe tener al menos 10 caracteres.' : ''
-  if (nameErr || emailErr || phoneErr || msgErr) {
-    contactError.value = nameErr || emailErr || phoneErr || msgErr
-    return
-  }
+  Object.keys(cErr).forEach(checkContact)
+  if (Object.values(cErr).some(Boolean)) return
   const body = `Nombre: ${contact.name.trim()}\nTeléfono: ${contact.phone.trim() || '—'}\nCorreo: ${contact.email.trim()}\nInterés: ${contact.interest}\n\n${contact.message.trim()}`
   window.location.href = `mailto:contacto@matchpet.bo?subject=${encodeURIComponent('Consulta desde MatchPet')}&body=${encodeURIComponent(body)}`
   contactMsg.value = 'Abrimos tu aplicación de correo con la consulta lista para enviar. ¡Gracias por escribirnos!'

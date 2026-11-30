@@ -3,7 +3,7 @@
     <div class="mx-auto max-w-3xl">
       <p class="mb-6 text-sm text-ink-soft">Acompañamiento del refugio y canal oficial para tus dudas sobre tu mascota.</p>
 
-      <div v-if="flash" class="mp-fade-up mb-4 rounded-xl border border-[#E1A16C]/40 bg-[#FCD8B8]/40 px-4 py-3 text-sm font-medium text-[#040404]" role="status">✅ {{ flash }}</div>
+      <div v-if="flash" class="mp-fade-up mb-4 rounded-xl border border-[#E1A16C]/40 bg-[#FCD8B8]/40 px-4 py-3 text-sm font-medium text-[#040404]" role="status"><span class="material-symbols-outlined mr-1 align-middle text-[18px]" aria-hidden="true">check_circle</span>{{ flash }}</div>
 
       <div v-if="store.loading && !store.adoptions.length" class="space-y-4">
         <div v-for="n in 2" :key="n" class="h-48 animate-pulse rounded-2xl bg-[#A3AEB9]/20"></div>
@@ -26,7 +26,7 @@
         >
           <div class="flex gap-4">
             <img v-if="photo(a)" :src="photo(a)" :alt="`Foto de ${a.pets?.name || 'la mascota'}`" class="h-20 w-20 shrink-0 rounded-xl object-cover" loading="lazy" />
-            <div v-else class="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#FCD8B8]/40 text-3xl text-ink-soft">🐾</div>
+            <div v-else class="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#FCD8B8]/40 text-3xl text-ink-soft"><span class="material-symbols-outlined" aria-hidden="true">pets</span></div>
             <div class="min-w-0 flex-1">
               <p class="truncate font-display text-lg font-bold text-[#040404]">{{ a.pets?.name }}</p>
               <p class="text-sm text-ink-soft">{{ a.pets?.shelters?.shelter_name || 'Refugio' }}<span v-if="a.pets?.shelters?.city"> · {{ a.pets.shelters.city }}</span></p>
@@ -63,6 +63,7 @@
 </template>
 
 <script setup>
+import { formatDate } from '../../utils/dates'
 import { onMounted, ref } from 'vue'
 import DashboardLayout from '../../components/layout/DashboardLayout.vue'
 import FollowUpTimeline from '../../components/ui/FollowUpTimeline.vue'
@@ -90,11 +91,6 @@ function photo(a) {
   return (imgs.find((i) => i.is_primary) || imgs[0])?.image_url || null
 }
 
-function formatDate(raw) {
-  if (!raw) return '—'
-  const d = new Date(raw.length === 10 ? `${raw}T00:00:00` : raw)
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('es-BO', { day: '2-digit', month: 'short', year: 'numeric' })
-}
 
 function onDone(message) {
   toReport.value = null

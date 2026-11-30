@@ -1,6 +1,6 @@
 <template>
   <Transition name="mp-modal">
-    <div v-if="adoption" class="fixed inset-0 z-[60] flex items-center justify-center bg-[#040404]/50 px-4" role="dialog" aria-modal="true" aria-labelledby="note-title">
+    <div v-if="adoption" class="fixed inset-0 z-[60] flex items-center justify-center bg-[#040404]/50 px-4" role="dialog" v-modal="() => emit('close')" aria-modal="true" aria-labelledby="note-title">
       <div class="mp-modal-panel w-full max-w-md rounded-2xl border border-[#A3AEB9]/20 bg-white p-6 shadow-xl">
         <h2 id="note-title" class="font-display text-lg font-bold text-[#040404]">Nota de seguimiento</h2>
         <p class="mt-1 text-sm text-ink-soft">
@@ -49,6 +49,7 @@
 </template>
 
 <script setup>
+import { todayISO } from '../../utils/dates'
 import { computed, ref, watch } from 'vue'
 import { FOLLOW_UP_TYPES, useFollowUpStore } from '../../stores/followUpStore'
 
@@ -56,10 +57,7 @@ const props = defineProps({ adoption: { type: Object, default: null } })
 const emit = defineEmits(['close', 'done'])
 
 const store = useFollowUpStore()
-const today = () => {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
+const today = () => todayISO()
 
 const type = ref('llamada')
 const date = ref(today())

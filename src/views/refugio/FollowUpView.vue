@@ -3,7 +3,9 @@
     <div class="mx-auto max-w-3xl">
       <p class="mb-6 text-sm text-ink-soft">Registra llamadas, visitas y mensajes para saber cómo se adaptan tus mascotas adoptadas.</p>
 
-      <div v-if="flash" class="mp-fade-up mb-4 rounded-xl border border-[#E1A16C]/40 bg-[#FCD8B8]/40 px-4 py-3 text-sm font-medium text-[#040404]" role="status">✅ {{ flash }}</div>
+      <div v-if="flash" class="mp-fade-up mb-4 rounded-xl border border-[#E1A16C]/40 bg-[#FCD8B8]/40 px-4 py-3 text-sm font-medium text-[#040404]" role="status"><span class="material-symbols-outlined mr-1 align-middle text-[18px]" aria-hidden="true">check_circle</span>{{ flash }}</div>
+
+      <div v-if="actionError" class="mb-4 rounded-xl border border-alert/30 bg-alert-container px-4 py-3 text-sm text-alert" role="alert">{{ actionError }}</div>
 
       <div v-if="store.loading && !store.adoptions.length" class="space-y-4">
         <div v-for="n in 2" :key="n" class="h-44 animate-pulse rounded-2xl bg-[#A3AEB9]/20"></div>
@@ -25,7 +27,7 @@
         >
           <div class="flex gap-4">
             <img v-if="photo(a)" :src="photo(a)" :alt="`Foto de ${a.pets?.name || 'la mascota'}`" class="h-20 w-20 shrink-0 rounded-xl object-cover" loading="lazy" />
-            <div v-else class="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#FCD8B8]/40 text-3xl text-ink-soft">🐾</div>
+            <div v-else class="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#FCD8B8]/40 text-3xl text-ink-soft"><span class="material-symbols-outlined" aria-hidden="true">pets</span></div>
             <div class="min-w-0 flex-1">
               <p class="truncate font-display text-lg font-bold text-[#040404]">{{ a.pets?.name }}</p>
               <p class="text-sm text-[#040404]">Adoptante: {{ a.profiles?.full_name || '—' }}</p>
@@ -63,6 +65,7 @@
 </template>
 
 <script setup>
+import { formatDate } from '../../utils/dates'
 import { onMounted, ref } from 'vue'
 import DashboardLayout from '../../components/layout/DashboardLayout.vue'
 import FollowUpTimeline from '../../components/ui/FollowUpTimeline.vue'
@@ -77,6 +80,7 @@ const health = useHealthStore()
 const toNote = ref(null)
 const toHealth = ref(null)
 const flash = ref('')
+const actionError = ref('')
 
 const one = (x) => (Array.isArray(x) ? x[0] : x) || null
 const delivery = (a) => one(a.adoption_deliveries)
@@ -86,16 +90,11 @@ function photo(a) {
   return (imgs.find((i) => i.is_primary) || imgs[0])?.image_url || null
 }
 
-function formatDate(raw) {
-  if (!raw) return '—'
-  const d = new Date(raw.length === 10 ? `${raw}T00:00:00` : raw)
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('es-BO', { day: '2-digit', month: 'short', year: 'numeric' })
-}
-
 async function removeRecord(record) {
   if (!window.confirm(`¿Quitar "${record.vaccine_name}" del calendario?`)) return
   const result = await health.deleteRecord(record.id, store.fetchShelterAdoptions)
-  flash.value = result.success ? 'Registro eliminado' : result.error
+  actionError.value = result.success ? '' : result.error
+  flash.value = result.success ? 'Registro eliminado' : ''
 }
 
 function onDone(message) {

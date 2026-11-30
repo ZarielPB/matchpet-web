@@ -32,12 +32,19 @@ test('adoptante nuevo: registro -> perfil obligatorio para solicitar -> cuestion
 
   // Completar perfil
   await nav(page, '/adoptante/perfil')
-  await page.locator('#city').fill('La Paz')
+  await page.locator('#city').selectOption('La Paz')
   await page.locator('#housing-type').selectOption('casa')
   for (const name of ['has_yard', 'has_kids', 'has_other_pets']) await page.locator(`input[type=radio][value="false"]`).nth(['has_yard', 'has_kids', 'has_other_pets'].indexOf(name)).check()
   await page.locator('#experience-years').fill('2')
   await page.getByRole('button', { name: 'Guardar Cambios' }).click()
   await expect(page.getByText(/actualiz|guardad|éxito|completad/i).first()).toBeVisible()
+
+  // Con perfil pero sin cuestionario tampoco puede solicitar: se le indica qué falta
+  await nav(page, '/catalogo')
+  await page.getByPlaceholder('Buscar por nombre, raza...').fill('Benito')
+  await expect(page.locator('article')).toHaveCount(1)
+  await page.locator('article').first().click()
+  await expect(page.getByText(/Primero completa el cuestionario/)).toBeVisible()
 
   // Sin cuestionario no hay recomendaciones: invita a responderlo
   await nav(page, '/adoptante/recomendaciones')
@@ -57,7 +64,7 @@ test('adoptante nuevo: registro -> perfil obligatorio para solicitar -> cuestion
   await page.getByPlaceholder('Buscar por nombre, raza...').fill('Benito')
   await expect(page.locator('article')).toHaveCount(1)
   await page.locator('article').first().click()
-  await expect(page.getByRole('button', { name: /Solicitar Adopción/ }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: /Solicitar adopción/i }).first()).toBeVisible()
 })
 
 test('refugio nuevo: registro -> bloqueo sin perfil -> perfil -> primera mascota visible en el catálogo público', async ({ page, browser }) => {

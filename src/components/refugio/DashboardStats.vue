@@ -58,6 +58,7 @@
 </template>
 
 <script setup>
+import { formatDate as fmtDate } from '../../utils/dates'
 import { computed, onMounted } from 'vue'
 import { useStatsStore } from '../../stores/statsStore'
 
@@ -90,10 +91,7 @@ const petStates = computed(() => {
   ]
 })
 
-function formatDate(raw) {
-  const d = new Date(raw)
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('es-BO', { day: '2-digit', month: 'short' })
-}
+const formatDate = (raw) => fmtDate(raw, { year: false })
 
 onMounted(() => store.fetchDashboard())
 </script>

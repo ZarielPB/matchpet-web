@@ -256,7 +256,7 @@
                   :aria-label="`Quitar imagen ${index + 1}`"
                   @click="removeFile(index)"
                 >
-                  ✕
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
                 </button>
               </div>
             </li>
@@ -286,7 +286,7 @@
                   aria-label="Marcar como principal"
                   @click="$emit('set-primary', props.initialData.id, img.id)"
                 >
-                  ★
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">star</span>
                 </button>
                 <button
                   type="button"
@@ -294,7 +294,7 @@
                   :aria-label="`Eliminar imagen ${img.id}`"
                   @click="$emit('delete-image', props.initialData.id, img.id)"
                 >
-                  ✕
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
                 </button>
               </li>
             </ul>

@@ -1,6 +1,6 @@
 <template>
   <Transition name="mp-modal">
-    <div v-if="application" class="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-[#040404]/50 px-4 py-6" role="dialog" aria-modal="true" aria-labelledby="delivery-title">
+    <div v-if="application" class="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-[#040404]/50 px-4 py-6" role="dialog" v-modal="() => emit('close')" aria-modal="true" aria-labelledby="delivery-title">
       <div class="mp-modal-panel w-full max-w-md rounded-2xl border border-[#A3AEB9]/20 bg-white p-6 shadow-xl">
         <h2 id="delivery-title" class="font-display text-lg font-bold text-[#040404]">Registrar entrega</h2>
         <p class="mt-1 text-sm text-ink-soft">
@@ -48,6 +48,7 @@
 </template>
 
 <script setup>
+import { todayISO } from '../../utils/dates'
 import { ref, watch } from 'vue'
 import { useApplicationManagementStore } from '../../stores/applicationManagementStore'
 
@@ -59,8 +60,7 @@ const emit = defineEmits(['close', 'done'])
 const store = useApplicationManagementStore()
 
 // Fecha local (toISOString daría la UTC y puede adelantarse un día).
-const localToday = () => new Date().toLocaleDateString('en-CA')
-const today = localToday()
+const today = todayISO()
 
 const deliveredAt = ref(today)
 const documents = ref([])
@@ -69,7 +69,7 @@ const error = ref('')
 const submitting = ref(false)
 
 watch(() => props.application, () => {
-  deliveredAt.value = localToday()
+  deliveredAt.value = todayISO()
   documents.value = []
   observations.value = ''
   error.value = ''

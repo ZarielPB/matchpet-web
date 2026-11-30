@@ -64,7 +64,8 @@
                 </p>
               </div>
 
-              <form class="space-y-8" @submit.prevent="handleRegister">
+              <form class="space-y-8" novalidate @submit.prevent="handleRegister">
+                <FormProgress :done="progress" :total="PROGRESS_TOTAL" />
                 <!-- SECCIÓN 1 -->
                 <div class="space-y-4">
                   <div class="flex items-center gap-1.5 pb-2">
@@ -76,7 +77,7 @@
                       <label class="mp-label" for="resp_name">Nombre completo del responsable</label>
                       <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-4 text-primary text-[18px] pointer-events-none">person</span>
-                        <input v-model="fullName" id="resp_name" type="text" required maxlength="80" autocomplete="name" @blur="validateField('fullName')" @input="fieldErrors.fullName = ''" class="mp-input-soft" placeholder="Ej: María Elena González" />
+                        <input v-model="fullName" v-input-filter="'name'" id="resp_name" type="text" required maxlength="80" autocomplete="name" @blur="validateField('fullName')" @input="validateField('fullName')" class="mp-input-soft" placeholder="Ej: María Elena González" />
                       </div>
                       <p v-if="fieldErrors.fullName" class="text-xs text-alert" role="alert">{{ fieldErrors.fullName }}</p>
                     </div>
@@ -84,7 +85,7 @@
                       <label class="mp-label" for="resp_phone">Celular de contacto</label>
                       <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-4 text-primary text-[18px] pointer-events-none">call</span>
-                        <input v-model="phone" id="resp_phone" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" @blur="validateField('phone')" @input="fieldErrors.phone = ''" class="mp-input-soft" placeholder="Ej: +591 70000000" />
+                        <input v-model="phone" v-input-filter="'phone'" id="resp_phone" type="tel" inputmode="tel" required maxlength="13" autocomplete="tel" @blur="validateField('phone')" @input="validateField('phone')" class="mp-input-soft" placeholder="Ej: +59170000000" />
                       </div>
                       <p v-if="fieldErrors.phone" class="text-xs text-alert" role="alert">{{ fieldErrors.phone }}</p>
                     </div>
@@ -102,7 +103,7 @@
                       <label class="mp-label" for="shelter_name">Nombre del refugio / albergue</label>
                       <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-4 text-teal text-[18px] pointer-events-none">home_health</span>
-                        <input v-model="shelterName" id="shelter_name" type="text" required maxlength="100" @blur="validateField('shelterName')" @input="fieldErrors.shelterName = ''" class="mp-input-soft" placeholder="Ej: Huellitas de Esperanza" />
+                        <input v-model="shelterName" id="shelter_name" type="text" required maxlength="100" @blur="validateField('shelterName')" @input="validateField('shelterName')" class="mp-input-soft" placeholder="Ej: Huellitas de Esperanza" />
                       </div>
                       <p v-if="fieldErrors.shelterName" class="text-xs text-alert" role="alert">{{ fieldErrors.shelterName }}</p>
                     </div>
@@ -111,7 +112,7 @@
                       <label class="mp-label" for="shelter_city">Ciudad</label>
                       <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-4 text-teal text-[18px] pointer-events-none">location_city</span>
-                        <select v-model="city" id="shelter_city" required class="mp-input-soft appearance-none pr-10 cursor-pointer">
+                        <select v-model="city" id="shelter_city" required @change="validateField('city')" class="mp-input-soft appearance-none pr-10 cursor-pointer">
                           <option value="" disabled>Ciudad</option>
                           <option v-for="c in CITIES" :key="c" :value="c">{{ c }}</option>
                         </select>
@@ -123,7 +124,7 @@
                       <label class="mp-label" for="shelter_address">Dirección del refugio o centro de acogida</label>
                       <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-4 text-teal text-[18px] pointer-events-none">map</span>
-                        <input v-model="address" id="shelter_address" type="text" required maxlength="150" @blur="validateField('address')" @input="fieldErrors.address = ''" class="mp-input-soft" placeholder="Calle o avenida, zona o barrio" />
+                        <input v-model="address" id="shelter_address" type="text" required maxlength="150" @blur="validateField('address')" @input="validateField('address')" class="mp-input-soft" placeholder="Calle o avenida, zona o barrio" />
                       </div>
                       <p v-if="fieldErrors.address" class="text-xs text-alert" role="alert">{{ fieldErrors.address }}</p>
                     </div>
@@ -141,7 +142,7 @@
                       <label class="mp-label" for="shelter_email">Correo electrónico institucional</label>
                       <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-4 text-primary text-[18px] pointer-events-none">mail</span>
-                        <input v-model="email" id="shelter_email" @blur="validateField('email')" @input="fieldErrors.email = ''" type="email" required class="mp-input-soft" placeholder="contacto@refugioejemplo.org" />
+                        <input v-model="email" id="shelter_email" @blur="validateField('email')" @input="validateField('email')" type="email" required class="mp-input-soft" placeholder="contacto@refugioejemplo.org" />
                       </div>
 <p v-if="fieldErrors.email" class="text-xs text-alert" role="alert">{{ fieldErrors.email }}</p>
                     </div>
@@ -152,9 +153,10 @@
                           <span class="material-symbols-outlined absolute left-4 text-primary text-[18px] pointer-events-none">key</span>
                           <input
                             v-model="password"
+                            v-no-clip
                             id="shelter_pass"
                       @blur="validateField('password')"
-                      @input="fieldErrors.password = ''"
+                      @input="validateField('password'); if (confirmPassword) validateField('confirm')"
                             :type="showPassword ? 'text' : 'password'"
                             required
                             minlength="8"
@@ -179,9 +181,10 @@
                           <span class="material-symbols-outlined absolute left-4 text-primary text-[18px] pointer-events-none">lock</span>
                           <input
                             v-model="confirmPassword"
+                            v-no-clip.paste
                             id="shelter_pass_confirm"
                       @blur="validateField('confirm')"
-                      @input="fieldErrors.confirm = ''"
+                      @input="validateField('confirm')"
                             :type="showConfirm ? 'text' : 'password'"
                             required
                             minlength="8"
@@ -206,7 +209,7 @@
 
                 <!-- Aceptación de condiciones (obligatoria) -->
                 <div class="flex items-start gap-2 pt-1">
-                  <input id="accept-ethics" v-model="acceptedTerms" @change="fieldErrors.terms = ''" type="checkbox" class="mt-1 w-4 h-4 rounded text-primary cursor-pointer accent-primary" />
+                  <input id="accept-ethics" v-model="acceptedTerms" @change="validateField('terms')" type="checkbox" class="mt-1 w-4 h-4 rounded text-primary cursor-pointer accent-primary" />
                   <label for="accept-ethics" class="text-xs text-ink-soft cursor-pointer">
                     Declaro que los datos ingresados son fidedignos y acepto el código ético de bienestar animal de MatchPet, así como las directrices para la revisión de postulaciones responsables.
                   </label>
@@ -330,9 +333,10 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
+import FormProgress from '../components/ui/FormProgress.vue'
 import { validateEmail, validatePassword, validateConfirm, validateName, validatePhone, validateText, CITIES } from '../utils/validators'
 
 const router = useRouter()
@@ -364,6 +368,19 @@ function validateField(name) {
     : validateConfirm(password.value, confirmPassword.value)
   return !fieldErrors[name]
 }
+// Barra de avance: cuenta los datos que ya cumplen su regla (no los que solo tienen texto).
+const PROGRESS_TOTAL = 9
+const progress = computed(() => [
+  !validateName(fullName.value, 'El nombre del responsable'),
+  !validatePhone(phone.value),
+  !validateText(shelterName.value, 'El nombre del refugio'),
+  !!city.value,
+  !validateText(address.value, 'La dirección', 5, 150),
+  !validateEmail(email.value),
+  !validatePassword(password.value),
+  !validateConfirm(password.value, confirmPassword.value),
+  acceptedTerms.value
+].filter(Boolean).length)
 const showPassword = ref(false)
 const showConfirm = ref(false)
 
@@ -386,8 +403,7 @@ const handleRegister = async () => {
     if (authStore.isAuthenticated) {
       router.push('/refugio/dashboard')
     } else {
-      alert('¡Refugio registrado exitosamente! Revisa tu correo para confirmar tu cuenta.')
-      router.push('/login')
+      router.push({ path: '/login', query: { registrado: 'refugio' } })
     }
   }
 }

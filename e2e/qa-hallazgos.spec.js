@@ -1,19 +1,21 @@
 import { test, expect } from '@playwright/test'
 import creds from './credentials.json' with { type: 'json' }
-import { dismissWelcome } from './helpers.js'
+import { dismissWelcome, login } from './helpers.js'
 
 // Revisión QA: regresiones de los hallazgos corregidos (no crean datos).
 test.describe('QA: validaciones y comportamiento', () => {
   test('registro de adoptante: rechaza nombre con números, teléfono con letras y exige los términos', async ({ page }) => {
     await page.goto('/registro')
-    await page.locator('#nombre').fill('Juan123')
-    await page.locator('#celular').fill('abc')
+    // máscaras: los números no entran al nombre ni las letras al teléfono
+    await page.locator('#nombre').pressSequentially('Juan123')
+    await expect(page.locator('#nombre')).toHaveValue('Juan')
+    await page.locator('#celular').pressSequentially('7a1b2')
+    await expect(page.locator('#celular')).toHaveValue('712')
     await page.locator('#correo').fill('qa.validacion@matchpet.test')
     await page.locator('input[type=password]').nth(0).fill('Clave-Segura-1')
     await page.locator('input[type=password]').nth(1).fill('Clave-Segura-1')
     await page.locator('form button[type=submit]').click()
-    await expect(page.getByText(/solo puede contener letras/i)).toBeVisible()
-    await expect(page.getByText(/teléfono válido/i)).toBeVisible()
+    await expect(page.getByText(/teléfono de Bolivia/i)).toBeVisible()
     await expect(page.getByText(/aceptar los términos/i)).toBeVisible()
     await expect(page).toHaveURL(/registro/)
   })
@@ -21,15 +23,16 @@ test.describe('QA: validaciones y comportamiento', () => {
   test('registro de refugio: exige aceptar la declaración y valida el teléfono', async ({ page }) => {
     await page.goto('/registro-refugio')
     await page.locator('#resp_name').fill('Responsable Prueba')
-    await page.locator('#resp_phone').fill('12')
+    await page.locator('#resp_phone').fill('123456789012')
     await page.locator('#shelter_name').fill('Refugio de prueba')
+    await expect(page.locator('#shelter_city option')).toHaveText(['Ciudad', 'La Paz', 'El Alto', 'Cochabamba', 'Santa Cruz'])
     await page.locator('#shelter_city').selectOption({ index: 1 })
     await page.locator('#shelter_address').fill('Calle Falsa 123')
     await page.locator('#shelter_email').fill('qa.refugio@matchpet.test')
     await page.locator('input[type=password]').nth(0).fill('Clave-Segura-1')
     await page.locator('input[type=password]').nth(1).fill('Clave-Segura-1')
     await page.locator('form button[type=submit]').click()
-    await expect(page.getByText(/teléfono válido/i)).toBeVisible()
+    await expect(page.getByText(/teléfono de Bolivia/i)).toBeVisible()
     await expect(page.getByText(/aceptar la declaración/i)).toBeVisible()
     await expect(page).toHaveURL(/registro-refugio/)
   })
@@ -74,12 +77,13 @@ test.describe('QA: validaciones y comportamiento', () => {
 
   test('formulario de contacto: valida antes de abrir el correo', async ({ page }) => {
     await page.goto('/')
-    await page.locator('#full-name').fill('Ana')
     await page.locator('#email').fill('ana@matchpet.test')
+    await page.locator('#full-name').pressSequentially('Ana9')
+    await expect(page.locator('#full-name')).toHaveValue('Ana')
     await page.locator('#phone').fill('12')
     await page.locator('#contact-message').fill('Quiero adoptar un perro')
     await page.getByRole('button', { name: /Enviar Consulta/i }).click()
-    await expect(page.getByText(/teléfono válido/i)).toBeVisible()
+    await expect(page.getByText(/teléfono de Bolivia/i)).toBeVisible()
   })
 
   test('cerrar sesión limpia el estado: el siguiente usuario no ve datos del anterior', async ({ page }) => {
@@ -95,5 +99,92 @@ test.describe('QA: validaciones y comportamiento', () => {
     await page.waitForURL('**/', { timeout: 15_000 })
     await page.goto('/favoritos')
     await expect(page).toHaveURL(/login/)
+  })
+})
+
+// Segunda revisión QA: máscaras de entrada, listas cerradas y teclado.
+test.describe('QA 2: entradas, listas y accesibilidad', () => {
+  test('contraseñas: no se copian ni se pega en la confirmación', async ({ page }) => {
+    await page.goto('/registro')
+    const blocked = (sel, type) => page.locator(sel).evaluate((el, t) => !el.dispatchEvent(new ClipboardEvent(t, { bubbles: true, cancelable: true })), type)
+    expect(await blocked('#password', 'copy')).toBe(true)
+    expect(await blocked('#confirm_password', 'copy')).toBe(true)
+    expect(await blocked('#confirm_password', 'paste')).toBe(true)
+    expect(await blocked('#password', 'paste')).toBe(false)
+  })
+
+  test('el perfil del adoptante ofrece solo las 4 ciudades del sistema', async ({ page }) => {
+    await login(page, 'adoptante')
+    await page.goto('/adoptante/perfil')
+    await expect(page.locator('#city option:not([disabled])')).toHaveText(['La Paz', 'El Alto', 'Cochabamba', 'Santa Cruz'])
+  })
+
+  test('catálogo: la tarjeta se abre con el teclado y el modal de solicitud se cierra con Escape', async ({ page }) => {
+    await login(page, 'adoptante')
+    await page.goto('/catalogo')
+    const card = page.locator('article[tabindex="0"]').first()
+    await card.focus()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\/mascota\/|\/catalogo\/|\/pets?\//)
+    const request = page.getByRole('button', { name: /Solicitar adopción/i }).first()
+    if (await request.isVisible().catch(() => false)) {
+      await request.click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+    }
+  })
+
+  test('refugio: el panel de solicitudes tiene el filtro «Canceladas»', async ({ page }) => {
+    await login(page, 'refugio')
+    await page.goto('/refugio/solicitudes')
+    await page.getByRole('button', { name: 'Canceladas' }).click()
+    await expect(page.getByRole('button', { name: 'Canceladas' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('la portada ya no muestra redes sociales ni textos en inglés del footer', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('footer a[aria-label="Instagram"]')).toHaveCount(0)
+    await expect(page.getByText('Discovery')).toHaveCount(0)
+  })
+})
+
+// Retroalimentación inmediata (sin esperar a enviar) y barra de avance del registro.
+test.describe('QA 3: retroalimentación al instante', () => {
+  test('registro: cada campo avisa qué falta mientras se escribe y la barra de avance se llena', async ({ page }) => {
+    await page.goto('/registro')
+    const bar = page.getByRole('progressbar')
+    await expect(bar).toHaveAttribute('aria-valuenow', '0')
+
+    await page.locator('#correo').pressSequentially('ana')
+    await expect(page.getByText(/Falta el símbolo @/)).toBeVisible()
+    await page.locator('#correo').pressSequentially('@gmail')
+    await expect(page.getByText(/Falta el punto del dominio/)).toBeVisible()
+    await page.locator('#correo').pressSequentially('.com')
+    await expect(page.getByText(/Falta el punto|Falta el símbolo/)).toHaveCount(0)
+
+    await page.locator('#password').pressSequentially('abc')
+    await expect(page.getByText(/Te falta: 5 caracteres más, un número/)).toBeVisible()
+    await page.locator('#password').pressSequentially('defg1')
+
+    await page.locator('#celular').pressSequentially('7 1-2 3')
+    await expect(page.locator('#celular')).toHaveValue('7123') // sin espacios ni guiones
+    await expect(page.getByText(/teléfono de Bolivia/)).toBeVisible()
+
+    await page.locator('#nombre').pressSequentially('Ana Pérez')
+    await page.locator('#celular').fill('71234567')
+    await page.locator('#confirm_password').pressSequentially('abcdefg1')
+    await page.locator('input[type=checkbox]').check()
+    await expect(bar).toHaveAttribute('aria-valuenow', '100')
+  })
+
+  test('login: avisa al instante si falta el correo o la contraseña', async ({ page }) => {
+    await page.goto('/login')
+    await page.locator('#email').pressSequentially('sin-arroba')
+    await expect(page.getByText(/Falta el símbolo @/)).toBeVisible()
+    await page.locator('#password').focus()
+    await page.locator('#password').pressSequentially('x')
+    await page.locator('#password').fill('')
+    await expect(page.getByText('Escribe tu contraseña.')).toBeVisible()
   })
 })

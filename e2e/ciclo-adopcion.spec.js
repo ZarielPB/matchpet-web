@@ -29,7 +29,7 @@ test('ciclo: solicitud -> aviso al refugio -> aprobación -> entrega -> seguimie
 
     // 1) La adoptante envía la solicitud
     await nav(ado, `/mascota/${pet.id}`)
-    await ado.getByRole('button', { name: /Solicitar Adopción/ }).first().click()
+    await ado.getByRole('button', { name: /Solicitar adopción/i }).first().click()
     await ado.locator('#adoption-message').fill('Hola, quiero adoptar a esta gatita. Tengo tiempo, espacio y experiencia.')
     await ado.getByRole('button', { name: 'Enviar solicitud' }).click()
     await ado.waitForURL(/solicitudes/)

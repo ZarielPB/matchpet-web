@@ -3,7 +3,7 @@
     <div class="mx-auto max-w-3xl">
       <p class="mb-6 text-sm text-ink-soft">Vacunas y desparasitaciones de tus mascotas adoptadas. Te avisamos 3 días antes de cada fecha.</p>
 
-      <div v-if="flash" class="mp-fade-up mb-4 rounded-xl border border-[#E1A16C]/40 bg-[#FCD8B8]/40 px-4 py-3 text-sm font-medium text-[#040404]" role="status">✅ {{ flash }}</div>
+      <div v-if="flash" class="mp-fade-up mb-4 rounded-xl border border-[#E1A16C]/40 bg-[#FCD8B8]/40 px-4 py-3 text-sm font-medium text-[#040404]" role="status"><span class="material-symbols-outlined mr-1 align-middle text-[18px]" aria-hidden="true">check_circle</span>{{ flash }}</div>
 
       <div v-if="store.loading && !store.adoptions.length" class="space-y-4">
         <div v-for="n in 2" :key="n" class="h-48 animate-pulse rounded-2xl bg-[#A3AEB9]/20"></div>
@@ -21,7 +21,7 @@
         <li v-for="(a, idx) in store.adoptions" :key="a.id" class="mp-fade-up rounded-2xl border border-[#A3AEB9]/20 bg-white p-5 shadow-sm" :style="{ animationDelay: `${Math.min(idx, 8) * 60}ms` }">
           <div class="flex items-center gap-4">
             <img v-if="photo(a)" :src="photo(a)" :alt="`Foto de ${a.pets?.name || 'la mascota'}`" class="h-16 w-16 shrink-0 rounded-xl object-cover" loading="lazy" />
-            <div v-else class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#FCD8B8]/40 text-2xl text-ink-soft">🐾</div>
+            <div v-else class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#FCD8B8]/40 text-2xl text-ink-soft"><span class="material-symbols-outlined" aria-hidden="true">pets</span></div>
             <div class="min-w-0">
               <p class="truncate font-display text-lg font-bold text-[#040404]">{{ a.pets?.name }}</p>
               <p class="text-xs text-ink-soft">{{ summary(a) }}</p>

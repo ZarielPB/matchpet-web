@@ -27,6 +27,7 @@
 </template>
 
 <script setup>
+import { formatDate } from '../../utils/dates'
 import AttachmentPreview from './AttachmentPreview.vue'
 import { HEALTH_KINDS, healthStatus, useHealthStore } from '../../stores/healthStore'
 
@@ -47,9 +48,4 @@ const BADGES = {
   pendiente: { label: 'Pendiente', class: 'bg-[#FCD8B8] text-[#040404]' }
 }
 
-function formatDate(raw) {
-  const iso = String(raw).length === 10 ? `${raw}T00:00:00` : raw
-  const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('es-BO', { day: '2-digit', month: 'short', year: 'numeric' })
-}
 </script>

@@ -4,7 +4,7 @@
       <h1 class="font-display text-2xl font-black text-[#040404]">Mis solicitudes</h1>
       <p class="mb-6 mt-1 text-sm text-ink-soft">Sigue el estado de tus solicitudes de adopción.</p>
 
-      <div v-if="flash" class="mp-fade-up mb-4 rounded-xl border border-[#E1A16C]/40 bg-[#FCD8B8]/40 px-4 py-3 text-sm font-medium text-[#040404]" role="status">✅ {{ flash }}</div>
+      <div v-if="flash" class="mp-fade-up mb-4 rounded-xl border border-[#E1A16C]/40 bg-[#FCD8B8]/40 px-4 py-3 text-sm font-medium text-[#040404]" role="status"><span class="material-symbols-outlined mr-1 align-middle text-[18px]" aria-hidden="true">check_circle</span>{{ flash }}</div>
       <div v-if="actionError" class="mb-4 rounded-xl border border-alert/30 bg-alert-container px-4 py-3 text-sm text-alert" role="alert">{{ actionError }}</div>
 
       <div v-if="store.loading" class="space-y-4">
@@ -35,7 +35,7 @@
             class="h-24 w-24 shrink-0 rounded-xl object-cover"
             loading="lazy"
           />
-          <div v-else class="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-[#FCD8B8]/40 text-3xl text-ink-soft">🐾</div>
+          <div v-else class="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-[#FCD8B8]/40 text-3xl text-ink-soft"><span class="material-symbols-outlined" aria-hidden="true">pets</span></div>
 
           <div class="min-w-0 flex-1">
             <div class="flex items-start justify-between gap-2">
@@ -74,7 +74,7 @@
 
     <!-- Modal de confirmación (HU-37 CA#2) -->
     <Transition name="mp-modal">
-      <div v-if="toCancel" class="fixed inset-0 z-50 flex items-center justify-center bg-[#040404]/50 px-4" role="dialog" aria-modal="true">
+      <div v-if="toCancel" class="fixed inset-0 z-50 flex items-center justify-center bg-[#040404]/50 px-4" role="dialog" v-modal="() => (toCancel = null)" aria-modal="true">
         <div class="mp-modal-panel w-full max-w-sm rounded-2xl border border-[#A3AEB9]/20 bg-white p-6 shadow-xl">
           <p class="font-display font-bold text-[#040404]">¿Estás seguro de que deseas cancelar esta solicitud?</p>
           <p class="mt-1 text-sm text-ink-soft">Esta acción no se puede deshacer</p>
@@ -91,6 +91,7 @@
 </template>
 
 <script setup>
+import { formatDate } from '../../utils/dates'
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import DashboardLayout from '../../components/layout/DashboardLayout.vue'
@@ -120,10 +121,6 @@ function photo(a) {
   return (imgs.find((i) => i.is_primary) || imgs[0])?.image_url || null
 }
 
-function formatDate(raw) {
-  const d = new Date(raw)
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('es-BO', { day: '2-digit', month: 'short', year: 'numeric' })
-}
 
 function askCancel(a) {
   actionError.value = ''

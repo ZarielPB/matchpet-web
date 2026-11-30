@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { enqueueFavorite, flushQueue, isOffline } from '../services/offlineQueue'
 import { ref, computed } from 'vue'
 import { supabase } from '../services/supabaseClient'
+import { extFromMime } from '../utils/files'
 import { useAuthStore } from './authStore'
 import { translateDbError } from '../utils/errorMessages'
 
@@ -135,6 +136,7 @@ export const usePetStore = defineStore('pets', () => {
   const myPets = ref([])
   const favoritePets = ref([])
   const pet = ref(null)
+  const petNotFound = ref(false) // distingue «no existe» de un fallo de carga
   const favoriteIds = ref([])
   const shelterCities = ref([])
   const myShelter = ref(null)
@@ -213,6 +215,7 @@ export const usePetStore = defineStore('pets', () => {
   async function fetchPetById(id) {
     loading.value = true
     error.value = ''
+    petNotFound.value = false
     pet.value = null
     try {
       const { data, error: queryError } = await supabase
@@ -232,7 +235,8 @@ export const usePetStore = defineStore('pets', () => {
     } catch (e) {
       logDbError('fetchPetById', e)
       error.value = toUserError(e)
-      return { success: false, error: error.value, notFound: e?.code === 'PGRST116' }
+      petNotFound.value = e?.code === 'PGRST116'
+      return { success: false, error: error.value, notFound: petNotFound.value }
     } finally {
       loading.value = false
     }
@@ -267,7 +271,7 @@ export const usePetStore = defineStore('pets', () => {
 
     const uploaded = []
     for (const file of list) {
-      const fileExt = (file.name.split('.').pop() || 'jpg').toLowerCase()
+      const fileExt = extFromMime(file.type)
       const storagePath = `${ownerId}/${crypto.randomUUID()}.${fileExt}`
       const { error: uploadError } = await supabase.storage
         .from('pet-images')
@@ -383,10 +387,13 @@ export const usePetStore = defineStore('pets', () => {
     loading.value = true
     error.value = ''
     try {
+      const shelter = await getMyShelter()
+      if (!shelter) throw formError('Primero completa el perfil de tu refugio.')
       const { data, error: updateError } = await supabase
         .from('pets')
         .update(pickPetFields(petData))
         .eq('id', id)
+        .eq('shelter_id', shelter.id)
         .select()
         .single()
       if (updateError) throw updateError
@@ -566,10 +573,25 @@ export const usePetStore = defineStore('pets', () => {
     loading.value = true
     error.value = ''
     try {
+      // El estado debe coincidir con el avance real de las solicitudes de esa mascota.
+      if (newStatus !== current?.status) {
+        const { data: apps, error: appsError } = await supabase.from('adoption_applications').select('status').eq('pet_id', id)
+        if (appsError) throw appsError
+        const has = (s) => (apps || []).some((x) => x.status === s)
+        if (newStatus === PET_STATUS.ADOPTADA && has('aprobada')) {
+          throw formError('Tiene una adopción aprobada: registra la entrega desde «Solicitudes recibidas» para marcarla como adoptada.')
+        }
+        if (newStatus === PET_STATUS.DISPONIBLE && (has('completada') || has('aprobada'))) {
+          throw formError('Tiene una adopción aprobada o entregada; no puede volver a estar disponible.')
+        }
+      }
+      const shelter = await getMyShelter()
+      if (!shelter) throw formError('Primero completa el perfil de tu refugio.')
       const { data, error: updateError } = await supabase
         .from('pets')
         .update({ status: newStatus })
         .eq('id', id)
+        .eq('shelter_id', shelter.id)
         .select('id, status')
         .single()
       if (updateError) throw updateError
@@ -640,14 +662,16 @@ export const usePetStore = defineStore('pets', () => {
     try {
       // Borrar la mascota arrastra (CASCADE) sus solicitudes y entregas: con una
       // adopción aprobada o completada se perdería el historial de adopción.
-      const { count: adopted, error: guardError } = await supabase
+      const { data: apps, error: guardError } = await supabase
         .from('adoption_applications')
-        .select('id', { count: 'exact', head: true })
+        .select('status')
         .eq('pet_id', id)
-        .in('status', ['aprobada', 'completada'])
       if (guardError) throw guardError
-      if (adopted > 0) {
+      if ((apps || []).some((a) => ['aprobada', 'completada'].includes(a.status))) {
         throw formError('No se puede eliminar una mascota con una adopción aprobada o completada. Cambia su estado en su lugar.')
+      }
+      if ((apps || []).some((a) => ['pendiente', 'rechazada'].includes(a.status))) {
+        throw formError('Esta mascota tiene solicitudes pendientes o rechazadas que se perderían. Resuélvelas primero o déjala en el catálogo.')
       }
 
       const { data: images, error: readError } = await supabase
@@ -658,10 +682,13 @@ export const usePetStore = defineStore('pets', () => {
 
       // Primero la mascota: si falla, las imágenes siguen intactas. Las filas de
       // pet_images se van en cascada.
+      const shelter = await getMyShelter()
+      if (!shelter) throw formError('Primero completa el perfil de tu refugio.')
       const { error: delError } = await supabase
         .from('pets')
         .delete()
         .eq('id', id)
+        .eq('shelter_id', shelter.id)
       if (delError) throw delError
 
       await removeStorageObjects((images || []).map((i) => i.storage_path))
@@ -883,7 +910,7 @@ export const usePetStore = defineStore('pets', () => {
 
   return {
     // estado
-    catalogPets, myPets, favoritePets, pet, favoriteIds, shelterCities, myShelter,
+    catalogPets, myPets, favoritePets, pet, petNotFound, favoriteIds, shelterCities, myShelter,
     shelterError, total, loading, error, isFavorite, hasPets,
     // HU-23/24/25/26 catálogo y detalle
     fetchPets, fetchPetById,

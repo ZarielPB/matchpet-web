@@ -84,6 +84,17 @@ export const useApplicationStore = defineStore('applications', () => {
         err.isFormError = true
         throw err
       }
+      const { data: quiz, error: quizError } = await supabase
+        .from('compatibility_profiles')
+        .select('user_id')
+        .eq('user_id', currentUserId())
+        .maybeSingle()
+      if (quizError) throw quizError
+      if (!quiz) {
+        const err = new Error('Primero completa el cuestionario de compatibilidad.')
+        err.isFormError = true
+        throw err
+      }
       const { data, error: queryError } = await supabase
         .from('adoption_applications')
         .insert({ pet_id: petId, user_id: currentUserId(), message: text })

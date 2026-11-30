@@ -6,7 +6,7 @@
         <span v-if="store.pendingCount" class="font-semibold text-[#040404]">{{ store.pendingCount }} pendiente{{ store.pendingCount === 1 ? '' : 's' }}.</span>
       </p>
 
-      <div v-if="flash" class="mp-fade-up mb-4 rounded-xl border border-[#E1A16C]/40 bg-[#FCD8B8]/40 px-4 py-3 text-sm font-medium text-[#040404]" role="status">✅ {{ flash }}</div>
+      <div v-if="flash" class="mp-fade-up mb-4 rounded-xl border border-[#E1A16C]/40 bg-[#FCD8B8]/40 px-4 py-3 text-sm font-medium text-[#040404]" role="status"><span class="material-symbols-outlined mr-1 align-middle text-[18px]" aria-hidden="true">check_circle</span>{{ flash }}</div>
 
       <div class="mb-5 flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
         <button
@@ -44,7 +44,7 @@
           :style="{ animationDelay: `${Math.min(idx, 8) * 60}ms` }"
         >
           <img v-if="photo(a)" :src="photo(a)" :alt="`Foto de ${a.pets?.name || 'la mascota'}`" class="h-24 w-24 shrink-0 rounded-xl object-cover" loading="lazy" />
-          <div v-else class="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-[#FCD8B8]/40 text-3xl text-ink-soft">🐾</div>
+          <div v-else class="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-[#FCD8B8]/40 text-3xl text-ink-soft"><span class="material-symbols-outlined" aria-hidden="true">pets</span></div>
 
           <div class="min-w-0 flex-1">
             <div class="flex items-start justify-between gap-2">
@@ -70,7 +70,7 @@
 
     <!-- Detalle (HU-38 CA#4) -->
     <Transition name="mp-modal">
-      <div v-if="selected" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#040404]/50 px-4 py-6" role="dialog" aria-modal="true" aria-labelledby="detail-title" @click.self="selectedId = null">
+      <div v-if="selected" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#040404]/50 px-4 py-6" role="dialog" v-modal="() => (selected = null)" aria-modal="true" aria-labelledby="detail-title" @click.self="selectedId = null">
         <div class="mp-modal-panel max-h-full w-full max-w-lg overflow-y-auto rounded-2xl border border-[#A3AEB9]/20 bg-white p-6 shadow-xl">
           <div class="flex items-start justify-between gap-3">
             <div>
@@ -133,6 +133,7 @@
 </template>
 
 <script setup>
+import { formatDate } from '../../utils/dates'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import DashboardLayout from '../../components/layout/DashboardLayout.vue'
@@ -149,7 +150,8 @@ const FILTERS = [
   { value: 'pendiente', label: 'Pendientes' },
   { value: 'aprobada', label: 'Aprobadas' },
   { value: 'rechazada', label: 'Rechazadas' },
-  { value: 'completada', label: 'Completadas' }
+  { value: 'completada', label: 'Completadas' },
+  { value: 'cancelada', label: 'Canceladas' }
 ]
 
 // Mismos colores que "Mis solicitudes" del adoptante.
@@ -207,10 +209,6 @@ function photo(a) {
   return (imgs.find((i) => i.is_primary) || imgs[0])?.image_url || null
 }
 
-function formatDate(raw) {
-  const d = new Date(raw)
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('es-BO', { day: '2-digit', month: 'short', year: 'numeric' })
-}
 
 // HU-43: tras la entrega se abre el expediente listo para imprimir.
 function onDelivered(message) {

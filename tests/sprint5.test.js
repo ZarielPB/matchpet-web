@@ -156,12 +156,19 @@ describe('HU-47 / HU-48 — reportes post-adopción', () => {
     expect(db.calls.find((c) => c.remove).remove).toEqual([up])
   })
 
-  it('la vista previa muestra imagen o video según la extensión', async () => {
+  it('la vista previa decide por el tipo MIME del servidor y usa la extensión solo de respaldo', async () => {
+    const fake = (type) => vi.stubGlobal('fetch', () => (type ? Promise.resolve({ headers: { get: () => type } }) : Promise.reject(new Error('sin red'))))
+    fake('image/png')
     const img = mount(AttachmentPreview, { props: { path: 'u1/a.png' } }); await flushPromises()
     expect(img.find('img').attributes('src')).toBe('https://signed/u1/a.png')
-    const vid = mount(AttachmentPreview, { props: { path: 'u1/a.mp4' } }); await flushPromises()
+    fake('video/mp4') // extensión engañosa: manda el MIME
+    const vid = mount(AttachmentPreview, { props: { path: 'u1/a.png' } }); await flushPromises()
     expect(vid.find('video').exists()).toBe(true)
+    fake(null) // sin respuesta: respaldo por extensión
+    const fallback = mount(AttachmentPreview, { props: { path: 'u1/a.webm' } }); await flushPromises()
+    expect(fallback.find('video').exists()).toBe(true)
     expect(mount(AttachmentPreview, { props: { path: null } }).html()).toBe('<!--v-if-->')
+    vi.unstubAllGlobals()
   })
 
   it('responder con visita y cierre envía los 4 parámetros y notifica por el mensaje correcto', async () => {

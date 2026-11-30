@@ -13,9 +13,9 @@
       class="mb-6 flex items-start justify-between gap-4 rounded-xl border border-[#B3261E]/30 bg-[#B3261E]/10 px-4 py-3 text-sm text-alert"
       role="alert"
     >
-      <span>🚫 {{ authStore.accessDeniedMsg }}</span>
+      <span>{{ authStore.accessDeniedMsg }}</span>
       <button type="button" class="text-alert hover:underline" @click="authStore.clearAccessDenied()">
-        ✕
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
       </button>
     </div>
 

@@ -3,7 +3,7 @@
     <div
       v-if="show"
       class="fixed inset-0 z-50 flex items-center justify-center bg-[#040404]/60 p-4 backdrop-blur-sm"
-      role="dialog"
+      role="dialog" v-modal
       aria-modal="true"
       aria-labelledby="welcome-modal-title"
       @click.self="emit('close')"

@@ -72,7 +72,7 @@ test.describe('adoptante', () => {
     try {
       await login(page, 'adoptante')
       await nav(page, `/mascota/${pet.id}`)
-      await page.getByRole('button', { name: /Solicitar Adopción/ }).first().click()
+      await page.getByRole('button', { name: /Solicitar adopción/i }).first().click()
       await page.locator('#adoption-message').fill('1234') // demasiado corto
       await page.getByRole('button', { name: 'Enviar solicitud' }).click()
       await expect(page).toHaveURL(/mascota/)                   // no avanza
@@ -97,14 +97,15 @@ test.describe('adoptante', () => {
     const me = await api('adoptante')
     const { data: { user } } = await me.auth.getUser()
     const { data: original } = await me.from('adopter_profiles').select('city').eq('user_id', user.id).single()
+    const other = original.city === 'Cochabamba' ? 'Santa Cruz' : 'Cochabamba'
     try {
       await login(page, 'adoptante')
       await nav(page, '/adoptante/perfil')
-      await page.locator('#city').fill('La Paz E2E')
+      await page.locator('#city').selectOption(other)
       await page.getByRole('button', { name: 'Guardar Cambios' }).click()
       await expect(page.getByText(/actualiz|guardad|éxito/i).first()).toBeVisible()
       const { data: after } = await me.from('adopter_profiles').select('city').eq('user_id', user.id).single()
-      expect(after.city).toBe('La Paz E2E')
+      expect(after.city).toBe(other)
     } finally {
       await me.from('adopter_profiles').update({ city: original.city }).eq('user_id', user.id)
     }

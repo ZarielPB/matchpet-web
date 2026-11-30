@@ -19,7 +19,7 @@
       v-if="petStore.shelterError"
       class="mx-auto mb-6 max-w-2xl rounded-xl border border-[#B3261E]/30 bg-[#B3261E]/10 px-4 py-3 text-sm text-alert"
     >
-      ⚠️ {{ petStore.shelterError }}
+      {{ petStore.shelterError }}
     </div>
 
     <!-- Bloqueo: el refugio aún no tiene perfil (shelters) completado -->
@@ -27,7 +27,7 @@
       v-if="!hasShelter && !petStore.shelterError"
       class="mx-auto mt-8 max-w-2xl rounded-2xl border border-[#E1A16C]/40 bg-[#FCD8B8]/30 px-4 py-8 text-center"
     >
-      <div class="mb-3 text-5xl">🏠</div>
+      <span class="material-symbols-outlined mb-3 text-[56px] text-primary-deep" aria-hidden="true">home</span>
       <h2 class="mb-1 font-display text-lg font-bold text-[#040404]">Primero completa tu perfil de refugio</h2>
       <p class="mx-auto max-w-md text-sm text-ink-soft">
         Para registrar mascotas en el catálogo necesitas una ficha de refugio activa
@@ -44,7 +44,7 @@
     <template v-else>
       <!-- Mensajes -->
       <div v-if="successMsg" class="mb-6 rounded-xl border border-[#E1A16C]/40 bg-[#E1A16C]/20 px-4 py-3 text-sm text-[#040404]">
-        ✅ {{ successMsg }}
+        {{ successMsg }}
       </div>
       <div v-if="petStore.error" class="mb-6 rounded-xl border border-[#B3261E]/30 bg-[#B3261E]/10 px-4 py-3 text-sm text-alert">
         {{ petStore.error }}
@@ -100,7 +100,7 @@
         </div>
 
         <div v-else-if="petStore.myPets.length === 0" class="rounded-2xl border border-[#A3AEB9]/20 bg-white py-16 text-center shadow-sm">
-          <div class="mb-3 text-5xl">🐾</div>
+          <div class="mb-3 text-5xl"><span class="material-symbols-outlined" aria-hidden="true">pets</span></div>
           <p class="font-medium text-[#040404]">
             {{ statusFilter ? 'No tienes mascotas en ese estado.' : 'Aún no tienes mascotas registradas.' }}
           </p>

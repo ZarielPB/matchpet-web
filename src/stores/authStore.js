@@ -112,6 +112,12 @@ export const useAuthStore = defineStore('auth', () => {
   // usuario autenticado (el trigger `handle_new_user` no corrió o se anuló),
   // TODA tabla con FK a `profiles` revienta con 23503 (p.ej.
   // `favorites.user_id`). La repara en caliente antes de escribir.
+  // fetchProfile no lanza: si el perfil sigue sin cargar no se puede declarar éxito.
+  const profileResult = () =>
+    profile.value
+      ? { success: true, profile: profile.value }
+      : { success: false, error: 'No se pudo verificar tu perfil. Por favor, cierra sesión y vuelve a ingresar.' }
+
   async function ensureProfile() {
     try {
       const { data: { user: authUser } } = await supabase.auth.getUser()
@@ -128,7 +134,7 @@ export const useAuthStore = defineStore('auth', () => {
 
       if (existing) {
         if (!profile.value) await fetchProfile(authUser.id)
-        return { success: true, profile: profile.value }
+        return profileResult()
       }
 
       const { error: upsertError } = await supabase
@@ -142,7 +148,7 @@ export const useAuthStore = defineStore('auth', () => {
       if (upsertError) throw upsertError
 
       await fetchProfile(authUser.id)
-      return { success: true, profile: profile.value }
+      return profileResult()
     } catch (e) {
       console.error(
         '[authStore:ensureProfile]',

@@ -124,12 +124,13 @@
                     <input
                       id="shelter-phone"
                       v-model="form.phone"
+                      v-input-filter="'phone'"
                       type="tel"
                       inputmode="tel"
-                      maxlength="20"
+                      maxlength="13"
                       class="form-input"
                       :class="{ '!border-alert': errors.phone }"
-                      placeholder="Ej. 70000000"
+                      placeholder="Ej. 70000000 o +59170000000"
                     />
                     <p v-if="errors.phone" class="mt-1 text-xs text-alert">{{ errors.phone }}</p>
                   </div>
@@ -226,7 +227,7 @@ const cityOptions = computed(() => (form.city && !CITIES.includes(form.city) ? [
 const currentCover = computed(() => coverPreview.value || savedCoverUrl.value || null)
 const shelterInitial = computed(() => {
   const name = form.shelter_name.trim()
-  return name ? name.charAt(0).toUpperCase() : '🏠'
+  return name ? name.charAt(0).toUpperCase() : 'R'
 })
 
 function userId() {

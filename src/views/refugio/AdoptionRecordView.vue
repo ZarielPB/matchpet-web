@@ -3,7 +3,7 @@
     <div class="mx-auto max-w-3xl">
       <div class="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
         <router-link to="/refugio/solicitudes" class="text-sm font-semibold text-[#8F6349] hover:underline">← Volver a solicitudes</router-link>
-        <button v-if="record && delivery" type="button" class="mp-btn-primary !w-auto px-6" @click="printRecord">🖨️ Imprimir / Guardar como PDF</button>
+        <button v-if="record && delivery" type="button" class="mp-btn-primary !w-auto px-6" @click="printRecord">Imprimir / Guardar como PDF</button>
       </div>
 
       <div v-if="loading" class="h-64 animate-pulse rounded-2xl bg-[#A3AEB9]/20"></div>
@@ -78,6 +78,7 @@
 </template>
 
 <script setup>
+import { formatDate as fmtDate } from '../../utils/dates'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import DashboardLayout from '../../components/layout/DashboardLayout.vue'
@@ -131,10 +132,7 @@ const quizRows = computed(() => [
   ['Tamaño preferido', quiz.value.preferred_size || 'Sin preferencia']
 ])
 
-function formatDate(raw) {
-  const d = new Date(raw)
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('es-BO', { day: '2-digit', month: 'long', year: 'numeric' })
-}
+const formatDate = (raw) => fmtDate(raw, { month: 'long' })
 
 // El título del documento nombra el PDF que sugiere el navegador.
 function printRecord() {

@@ -66,7 +66,7 @@
               </div>
 
               <!-- ============ FORMULARIO LOGIN ============ -->
-              <form v-if="!showReset" class="space-y-4" @submit.prevent="handleLogin">
+              <form v-if="!showReset" class="space-y-4" novalidate @submit.prevent="handleLogin">
                 <div>
                   <label class="mp-label" for="email">Correo electrónico</label>
                   <div class="relative">
@@ -76,10 +76,13 @@
                       type="email"
                       required
                       id="email"
+                      @input="checkEmail"
+                      @blur="checkEmail"
                       class="mp-input"
                       autocomplete="email" placeholder="ejemplo@correo.com"
                     />
                   </div>
+                  <p v-if="emailError" class="mt-1 text-xs text-alert" role="alert">{{ emailError }}</p>
                 </div>
 
                 <div>
@@ -91,6 +94,8 @@
                       :type="showPassword ? 'text' : 'password'"
                       required
                       id="password"
+                      @input="checkPassword"
+                      @blur="checkPassword"
                       class="mp-input-pass"
                       autocomplete="current-password" placeholder="Tu contraseña"
                     />
@@ -103,6 +108,7 @@
                       <span class="material-symbols-outlined text-[20px]">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
                     </button>
                   </div>
+                  <p v-if="passwordError" class="mt-1 text-xs text-alert" role="alert">{{ passwordError }}</p>
                 </div>
 
                 <div class="flex items-center justify-between pt-1 text-[13px]">
@@ -117,6 +123,12 @@
                 </div>
 
                 <!-- Mensaje de error -->
+                <p v-if="route.query.redirect && !route.query.registrado" class="rounded-xl border border-brand-primary/40 bg-brand-bg-soft/60 px-3 py-2 text-sm text-center text-ink" role="status">
+                  Inicia sesión para continuar: esa página es solo para usuarios registrados.
+                </p>
+                <p v-if="route.query.registrado" class="rounded-xl border border-brand-primary/40 bg-brand-bg-soft/60 px-3 py-2 text-sm text-center text-ink" role="status">
+                  {{ route.query.registrado === 'refugio' ? 'Refugio registrado correctamente.' : 'Registro exitoso.' }} Revisa tu correo para confirmar tu cuenta y luego inicia sesión.
+                </p>
                 <p v-if="authStore.errorMsg" class="text-alert text-sm text-center">
                   {{ authStore.errorMsg }}
                 </p>
@@ -130,7 +142,7 @@
               </form>
 
               <!-- ========== FORMULARIO RECUPERAR CONTRASEÑA ========== -->
-              <form v-else class="space-y-4" @submit.prevent="handleReset">
+              <form v-else class="space-y-4" novalidate @submit.prevent="handleReset">
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] uppercase tracking-wider font-bold" style="background-color: #F6E7DB; color: #8F6349;">
                   <span class="material-symbols-outlined text-[14px]">security</span>
                   <span>Enlace seguro</span>
@@ -152,10 +164,13 @@
                       type="email"
                       required
                       id="resetEmail"
+                      @input="checkResetEmail"
+                      @blur="checkResetEmail"
                       class="mp-input"
                       placeholder="tu_correo@ejemplo.com"
                     />
                   </div>
+                  <p v-if="resetEmailError" class="mt-1 text-xs text-alert" role="alert">{{ resetEmailError }}</p>
                 </div>
 
                 <!-- Mensajes -->
@@ -270,6 +285,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
 import { supabase } from '../services/supabaseClient'
 import { translateAuthError } from '../utils/errorMessages'
+import { validateEmail } from '../utils/validators'
 
 const router = useRouter()
 const route = useRoute()
@@ -280,7 +296,16 @@ const email = ref('')
 const password = ref('')
 const showPassword = ref(false)
 
+// Retroalimentación inmediata: el mensaje aparece mientras se escribe y dice qué falta.
+const emailError = ref('')
+const passwordError = ref('')
+const checkEmail = () => { emailError.value = validateEmail(email.value) }
+const checkPassword = () => { passwordError.value = password.value ? '' : 'Escribe tu contraseña.' }
+
 const handleLogin = async () => {
+  checkEmail()
+  checkPassword()
+  if (emailError.value || passwordError.value) return
   const result = await authStore.login(email.value.trim(), password.value)
   if (result.success) {
     sessionStorage.setItem('showWelcomeModal', 'true')
@@ -304,10 +329,14 @@ const showReset = ref(false)
 const resetEmail = ref('')
 const resetMsg = ref('')
 const resetError = ref('')
+const resetEmailError = ref('')
+const checkResetEmail = () => { resetEmailError.value = validateEmail(resetEmail.value) }
 
 const handleReset = async () => {
   resetMsg.value = ''
   resetError.value = ''
+  checkResetEmail()
+  if (resetEmailError.value) return
   try {
     const { error } = await supabase.auth.resetPasswordForEmail(resetEmail.value.trim(), {
       redirectTo: `${window.location.origin}/reset-password`

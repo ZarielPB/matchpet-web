@@ -31,19 +31,19 @@
               </h1>
               <p class="text-sm text-ink-soft flex items-center justify-center gap-1.5">
                 <span>Ingresa tu nueva contraseña para acceder a MatchPet</span>
-                <span class="text-primary inline-block">🐾</span>
+                <span class="text-primary inline-block"><span class="material-symbols-outlined" aria-hidden="true">pets</span></span>
               </p>
             </div>
 
             <!-- Banner informativo -->
             <div class="bg-surface-low rounded-xl p-4 mb-8 text-center">
               <p class="text-sm text-ink-soft leading-relaxed">
-                La contraseña debe tener al menos <span class="text-[13px] font-semibold text-ink">8 caracteres</span> y no coincidir con una anterior.
+                La contraseña debe tener al menos <span class="text-[13px] font-semibold text-ink">8 caracteres</span>, combinar letras y números y no coincidir con una anterior.
               </p>
             </div>
 
             <!-- Formulario -->
-            <form v-if="ready" class="space-y-6" @submit.prevent="handleResetPassword">
+            <form v-if="ready" class="space-y-6" novalidate @submit.prevent="handleResetPassword">
               <div>
                 <label class="mp-label" for="password">Nueva contraseña</label>
                 <div class="relative flex items-center">
@@ -52,13 +52,15 @@
                   </span>
                   <input
                     v-model="password"
+                    v-no-clip
+                    @input="checkPw"
                     :type="showPassword ? 'text' : 'password'"
                     required
                     minlength="8"
                     autocomplete="new-password"
                     id="password"
                     class="mp-input-pass"
-                    placeholder="Mínimo 8 caracteres"
+                    placeholder="Letras y números, mínimo 8"
                   />
                   <button
                     type="button"
@@ -69,6 +71,7 @@
                     <span class="material-symbols-outlined text-[20px]">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
                   </button>
                 </div>
+                <p v-if="passwordError" class="mt-1 text-xs text-alert" role="alert">{{ passwordError }}</p>
               </div>
 
               <div>
@@ -79,6 +82,8 @@
                   </span>
                   <input
                     v-model="confirmPassword"
+                    v-no-clip.paste
+                    @input="checkConfirm"
                     :type="showConfirm ? 'text' : 'password'"
                     required
                     minlength="8"
@@ -96,6 +101,7 @@
                     <span class="material-symbols-outlined text-[20px]">{{ showConfirm ? 'visibility_off' : 'visibility' }}</span>
                   </button>
                 </div>
+                <p v-if="confirmError" class="mt-1 text-xs text-alert" role="alert">{{ confirmError }}</p>
               </div>
 
               <!-- Mensajes -->
@@ -153,6 +159,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { supabase } from '../services/supabaseClient'
 import { translateAuthError } from '../utils/errorMessages'
+import { validatePassword, validateConfirm } from '../utils/validators'
 
 const router = useRouter()
 
@@ -198,6 +205,12 @@ onMounted(async () => {
   }
 })
 
+// Retroalimentación inmediata mientras se escribe.
+const passwordError = ref('')
+const confirmError = ref('')
+const checkPw = () => { passwordError.value = validatePassword(password.value); if (confirmPassword.value) checkConfirm() }
+const checkConfirm = () => { confirmError.value = validateConfirm(password.value, confirmPassword.value) }
+
 const handleResetPassword = async () => {
   errorMsg.value = ''
   successMsg.value = ''
@@ -206,8 +219,9 @@ const handleResetPassword = async () => {
     errorMsg.value = 'Las contraseñas no coinciden.'
     return
   }
-  if (password.value.length < 8) {
-    errorMsg.value = 'La contraseña debe tener al menos 8 caracteres.'
+  const passwordError = validatePassword(password.value)
+  if (passwordError) {
+    errorMsg.value = passwordError
     return
   }
 

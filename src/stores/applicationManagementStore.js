@@ -2,7 +2,8 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { supabase } from '../services/supabaseClient'
 import { useAuthStore } from './authStore'
-import { toUserError } from './petStore'
+import { STALE_LIST_MESSAGE } from '../utils/files'
+import { toUserError, usePetStore } from './petStore'
 import { APPLICATION_STATUS } from './applicationStore'
 
 export const REJECT_REASON_MIN = 10
@@ -98,6 +99,8 @@ export const useApplicationManagementStore = defineStore('applicationManagement'
         .eq('id', applicationId)
         .single()
       if (queryError) throw queryError
+      const shelter = await usePetStore().getMyShelter()
+      if (!shelter || data?.pets?.shelter_id !== shelter.id) throw Object.assign(new Error('No tienes acceso a este expediente.'), { isFormError: true })
       return { success: true, data }
     } catch (e) {
       return fail(e, 'fetchAdoptionRecord')
@@ -110,7 +113,7 @@ export const useApplicationManagementStore = defineStore('applicationManagement'
     try {
       const { data, error: rpcError } = await supabase.rpc(fn, params)
       if (rpcError) throw rpcError
-      await fetchReceivedApplications()
+      if ((await fetchReceivedApplications()).success === false) return localError(STALE_LIST_MESSAGE)
       return { success: true, data }
     } catch (e) {
       return fail(e, scope)

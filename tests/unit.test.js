@@ -31,6 +31,20 @@ describe('validadores', () => {
     for (const ok of ['a@b.co', 'valentina.mamani@matchpet.test']) expect(validateEmail(ok)).toBe('')
     for (const bad of ['', 'sin-arroba', 'a@b', 'a b@c.com', null, undefined]) expect(validateEmail(bad)).not.toBe('')
   })
+  it('correo: el mensaje dice qué le falta', () => {
+    expect(validateEmail('')).toMatch(/Escribe/)
+    expect(validateEmail('ana')).toMatch(/@/)
+    expect(validateEmail('@gmail.com')).toMatch(/antes del @/)
+    expect(validateEmail('ana@')).toMatch(/dominio/)
+    expect(validateEmail('ana@gmail')).toMatch(/punto/)
+    expect(validateEmail('a na@gmail.com')).toMatch(/espacios/)
+    expect(validateEmail('ana@gmail.com')).toBe('')
+  })
+  it('contraseña: el mensaje dice qué le falta', () => {
+    expect(validatePassword('abc')).toMatch(/5 caracteres más.*un número/)
+    expect(validatePassword('abcdefgh')).toMatch(/un número/)
+    expect(validatePassword('12345678')).toMatch(/una letra/)
+  })
   it('contraseña: mínimo 8 caracteres', () => {
     expect(validatePassword('1234567')).not.toBe('')
     expect(validatePassword('abc12345')).toBe('')
@@ -47,9 +61,9 @@ describe('validadores', () => {
     for (const ok of ['Ana', 'María Elena Pérez', "O'Brien-Díaz"]) expect(validateName(ok)).toBe('')
     for (const bad of ['', '  ', 'ab', 'Juan123', '<script>', 'x'.repeat(81)]) expect(validateName(bad)).not.toBe('')
   })
-  it('teléfono: 7 a 15 dígitos', () => {
-    for (const ok of ['70000000', '+591 70000000', '2-123456']) expect(validatePhone(ok)).toBe('')
-    for (const bad of ['', 'abc', '123456', '1234567890123456', '7000a000']) expect(validatePhone(bad)).not.toBe('')
+  it('teléfono: formato de Bolivia (celular 6/7 + 7 dígitos, fijo de 7 dígitos, +591 opcional)', () => {
+    for (const ok of ['70000000', '+591 70000000', '591-60000000', '2123456', '4 234567']) expect(validatePhone(ok)).toBe('')
+    for (const bad of ['', 'abc', '123456', '12345678', '800000000', '7000000000000', '7000a000', '+54 91123456789']) expect(validatePhone(bad)).not.toBe('')
   })
   it('texto libre: respeta mínimo y máximo', () => {
     expect(validateText('Huellitas', 'El nombre')).toBe('')

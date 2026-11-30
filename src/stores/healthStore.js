@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { supabase } from '../services/supabaseClient'
 import { useAuthStore } from './authStore'
+import { extFromMime, STALE_LIST_MESSAGE } from '../utils/files'
 import { toUserError } from './petStore'
 
 export const HEALTH_KINDS = [
@@ -67,14 +68,14 @@ export const useHealthStore = defineStore('health', () => {
     let path = null
     try {
       if (file) {
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')
+        const ext = extFromMime(file.type)
         path = `${useAuthStore().user?.id}/${crypto.randomUUID()}.${ext}`
         const { error: uploadError } = await supabase.storage.from(PROOF_BUCKET).upload(path, file, { upsert: false })
         if (uploadError) throw uploadError
       }
       const { data, error: rpcError } = await supabase.rpc('complete_health_record', { p_id: id, p_proof_path: path })
       if (rpcError) throw rpcError
-      await fetchMyCalendar()
+      if ((await fetchMyCalendar()).success === false) return localError(STALE_LIST_MESSAGE)
       return { success: true, data }
     } catch (e) {
       if (path) await supabase.storage.from(PROOF_BUCKET).remove([path])
@@ -93,7 +94,7 @@ export const useHealthStore = defineStore('health', () => {
     try {
       const { data, error: rpcError } = await supabase.rpc(fn, params)
       if (rpcError) throw rpcError
-      if (reload) await reload()
+      if (reload && (await reload())?.success === false) return localError(STALE_LIST_MESSAGE)
       return { success: true, data }
     } catch (e) {
       return fail(e, scope)
