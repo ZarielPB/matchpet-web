@@ -115,6 +115,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { formatAge } from '../../utils/validators'
 import { checkStatusTransition, STATUS_LABEL } from '../../stores/petStore'
 
 const props = defineProps({
@@ -135,16 +136,7 @@ const sizeLabel = computed(() => {
   return map[props.pet.size] || props.pet.size
 })
 
-const ageLabel = computed(() => {
-  const years = Number(props.pet.age_years)
-  if (Number.isFinite(years) && years > 0) return years < 1 ? 'Menor de 1 año' : `${years} año(s)`
-  const months = Number(props.pet.age_months)
-  if (Number.isFinite(months) && months > 0) {
-    if (months < 12) return `${months} mes(es)`
-    return `${Math.floor(months / 12)} año(s)`
-  }
-  return 'Edad no especificada'
-})
+const ageLabel = computed(() => formatAge(props.pet.age_years, props.pet.age_months))
 
 const subtitle = computed(() => {
   const breed = props.pet.breed?.trim()

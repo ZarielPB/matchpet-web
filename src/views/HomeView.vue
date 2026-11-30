@@ -220,7 +220,7 @@
                       <span class="h-2 w-20 bg-brand-secondary/20 rounded-full overflow-hidden block">
                         <span class="h-full bg-brand-secondary w-[94%] block"></span>
                       </span>
-                      <span class="text-[11px] font-bold text-brand-primary">98% Match</span>
+                      <span class="text-[11px] font-bold text-brand-primary">98% compatible</span>
                     </div>
                   </div>
                 </div>
@@ -489,18 +489,25 @@
       </div>
     </section>
 
-    <!-- ══════════ DISCOVERY ══════════ -->
-    <section id="discovery" class="mp-section py-20 bg-white border-t border-brand-primary/15">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-10">
-          <h2 v-reveal class="text-3xl sm:text-4xl font-black text-brand-dark font-display tracking-tight">DESCUBRELOS</h2>
-          <p v-reveal="80" class="text-sm sm:text-base text-ink-soft mt-2">
-            Conoce los perfiles compatibles y razas para adopción responsable y convivencia armoniosa.
+    <!-- ══════════ DESCÚBRELOS ══════════ -->
+    <section id="discovery" class="mp-section relative overflow-hidden py-24 bg-gradient-to-b from-white via-brand-bg-soft/40 to-white border-t border-brand-primary/15">
+      <div class="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand-secondary/15 blur-3xl pointer-events-none" aria-hidden="true"></div>
+      <div class="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-brand-primary/15 blur-3xl pointer-events-none" aria-hidden="true"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <div v-reveal class="flex items-center justify-center gap-2 mb-2">
+            <span class="h-px w-8 bg-brand-primary/60" aria-hidden="true"></span>
+            <span class="text-sm font-bold uppercase tracking-widest text-primary-deep">Encuentra tu compañero</span>
+            <span class="h-px w-8 bg-brand-primary/60" aria-hidden="true"></span>
+          </div>
+          <h2 v-reveal="60" class="text-3xl sm:text-4xl font-black text-brand-dark font-display tracking-tight">Descúbrelos</h2>
+          <p v-reveal="120" class="text-sm sm:text-base text-ink-soft mt-3">
+            Conoce el carácter de las mascotas que más esperan un hogar en Bolivia y elige la que mejor encaja con tu familia.
           </p>
         </div>
 
         <!-- Filtro por especie -->
-        <div v-reveal="120" class="flex flex-wrap items-center justify-center gap-3 mb-10" role="tablist" aria-label="Filtrar por especie">
+        <div v-reveal="120" class="flex flex-wrap items-center justify-center gap-3 mb-12" role="tablist" aria-label="Filtrar por especie">
           <button
             v-for="cat in categories"
             :key="cat.id"
@@ -508,10 +515,10 @@
             role="tab"
             :aria-selected="activeCategory === cat.id"
             :class="[
-              'inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200',
+              'inline-flex min-h-[44px] items-center gap-2 px-6 py-2.5 rounded-full font-semibold text-sm transition-all duration-200',
               activeCategory === cat.id
-                ? 'bg-brand-primary text-brand-dark shadow-md shadow-brand-primary/25 scale-[1.02]'
-                : 'bg-surface-low hover:bg-brand-bg-soft/50 text-ink-soft border border-brand-neutral hover:border-brand-primary/20 hover:-translate-y-0.5',
+                ? 'bg-brand-primary text-brand-dark shadow-md shadow-brand-primary/30 scale-[1.03]'
+                : 'bg-white hover:bg-brand-bg-soft/60 text-ink-soft border border-brand-neutral hover:border-brand-primary/30 hover:-translate-y-0.5',
             ]"
             @click="activeCategory = cat.id"
           >
@@ -525,60 +532,54 @@
           <article
             v-for="pet in visiblePets"
             :key="pet.id"
-            class="bg-white rounded-2xl border border-brand-primary/15 p-5 shadow-soft shadow-hover flex flex-col mp-ring-brand"
+            class="group bg-white rounded-3xl border border-brand-primary/15 overflow-hidden shadow-soft flex flex-col transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-brand-primary/20"
           >
-            <div :class="['w-full h-44 rounded-xl overflow-hidden mb-4 bg-gradient-to-tr flex items-center justify-center', pet.grad]">
-              <span class="text-6xl drop-shadow-sm" aria-hidden="true">{{ pet.emoji }}</span>
+            <div class="relative h-52 overflow-hidden bg-brand-bg-soft">
+              <img
+                :src="pet.img"
+                :alt="pet.alt"
+                loading="lazy"
+                width="800"
+                height="600"
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+              />
+              <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-brand-dark/55 to-transparent" aria-hidden="true"></div>
+              <span class="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-primary-deep backdrop-blur">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">straighten</span>
+                {{ pet.size }}
+              </span>
+              <h3 class="absolute bottom-3 left-4 right-4 text-lg font-black text-white font-display tracking-tight drop-shadow">{{ pet.name }}</h3>
             </div>
-            <h3 class="text-lg font-black text-brand-dark tracking-tight font-display">{{ pet.name }}</h3>
-            <p class="text-xs text-ink-soft flex items-center gap-1 mt-0.5 mb-4">
-              <span class="material-symbols-outlined text-[14px] opacity-70" aria-hidden="true">public</span>
-              Origen: {{ pet.origin }}
-            </p>
 
-            
-            <div class="space-y-3 text-[11px] font-medium text-ink-soft">
-              <div v-for="trait in pet.traits" :key="trait.label">
-                <div class="flex justify-between mb-1">
-                  <span>{{ trait.label }}</span>
-                  <span class="font-bold text-ink-soft">{{ trait.value }}</span>
-                </div>
-                <div class="w-full bg-brand-neutral/25 h-1.5 rounded-full overflow-hidden">
-                  <div class="bg-brand-primary h-full rounded-full transition-[width] duration-700" :style="{ width: trait.pct + '%' }"></div>
+            <div class="flex flex-1 flex-col p-5">
+              <p class="text-sm text-ink-soft leading-relaxed">{{ pet.text }}</p>
+
+              <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Cualidades">
+                <li v-for="tag in pet.tags" :key="tag" class="rounded-full bg-brand-bg-soft/70 px-2.5 py-1 text-[11px] font-semibold text-primary-deep">{{ tag }}</li>
+              </ul>
+
+              <div class="mt-5 mb-5 flex-1 space-y-3 text-[11px] font-medium text-ink-soft">
+                <div v-for="trait in pet.traits" :key="trait.label">
+                  <div class="mb-1 flex justify-between">
+                    <span>{{ trait.label }}</span>
+                    <span class="font-bold text-brand-dark">{{ trait.value }}</span>
+                  </div>
+                  <div class="h-2 w-full overflow-hidden rounded-full bg-brand-neutral/25">
+                    <div class="h-full rounded-full bg-gradient-to-r from-brand-primary to-brand-secondary transition-[width] duration-700" :style="{ width: trait.pct + '%' }"></div>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <p class="text-xs text-ink-soft mt-4 leading-relaxed flex-1">{{ pet.text }}</p>
-            <a
-              href="#contacto"
-              class="mt-5 inline-flex items-center justify-center gap-1.5 text-xs font-bold text-brand-primary hover:underline pt-4 border-t border-brand-neutral/40 transition-colors"
-            >
-              Conocer Más
-              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
-            </a>
+              <router-link
+                to="/catalogo"
+                class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-brand-primary/40 text-xs font-bold text-primary-deep transition-colors hover:bg-brand-primary hover:text-brand-dark"
+              >
+                Ver mascotas disponibles
+                <span class="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
+              </router-link>
+            </div>
           </article>
         </TransitionGroup>
-
-        <!-- Estado vacío (categoría sin fichas cargadas) -->
-        <div
-          v-if="visiblePets.length === 0"
-          class="mt-4 text-center border border-dashed border-brand-primary/20 rounded-2xl bg-brand-bg-soft/50 py-14 px-6"
-        >
-          <span class="material-symbols-outlined text-brand-primary text-[44px]" aria-hidden="true">flare</span>
-          <h3 class="mt-3 font-bold text-brand-dark">Próximamente</h3>
-          <p class="mt-1 text-sm text-ink-soft max-w-md mx-auto">
-            Todavía no hay perfiles cargados en esta categoría. Escríbenos y te ayudamos a encontrar el
-            compañero ideal.
-          </p>
-          <a
-            href="#contacto"
-            class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-primary text-brand-dark text-sm font-semibold hover:bg-primary-hover transition-colors"
-          >
-            Contactar a un refugio
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-          </a>
-        </div>
 
         <p v-if="visiblePets.length > 0" class="flex items-center justify-center gap-2 mt-10 text-xs font-semibold text-ink-soft">
           <span class="material-symbols-outlined text-[16px] text-brand-primary" aria-hidden="true">info</span>
@@ -588,24 +589,37 @@
       </div>
     </section>
 
-    <!-- ══════════ ESTADÍSTICAS DE IMPACTO ══════════ -->
-    <section class="bg-brand-dark text-white py-16 relative overflow-hidden" data-purpose="metrics-counter">
-      <div class="absolute inset-0 paw-pattern pointer-events-none" aria-hidden="true"></div>
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-brand-neutral/40">
+    <!-- ══════════ ADOPCIÓN RESPONSABLE (compromiso) ══════════ -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-primary-deep via-brand-primary to-brand-secondary py-20">
+      <div class="absolute inset-0 paw-pattern !opacity-10 pointer-events-none" aria-hidden="true"></div>
+      <div class="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-5 lg:px-8">
+        <div class="lg:col-span-2" v-reveal>
+          <span class="inline-flex items-center gap-2 rounded-full bg-white/25 px-3 py-1 text-xs font-bold uppercase tracking-widest text-brand-dark">
+            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1" aria-hidden="true">volunteer_activism</span>
+            Adopción responsable
+          </span>
+          <h2 class="mt-4 font-display text-3xl font-black leading-tight text-brand-dark sm:text-4xl">Adoptar es un compromiso para toda la vida</h2>
+          <p class="mt-3 text-sm text-brand-dark/80 sm:text-base">
+            Antes de dar el paso, piensa en todo lo que viene después. En MatchPet te acompañamos para que sea una decisión informada y feliz.
+          </p>
+          <router-link to="/catalogo" class="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-brand-dark px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-primary-deep">
+            Ver mascotas disponibles
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </router-link>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-3">
           <div
-            v-for="(stat, i) in stats"
-            :key="stat.label"
+            v-for="(c, i) in commitments"
+            :key="c.title"
             v-reveal="i * 90"
-            class="pt-4 md:pt-0 px-4"
+            class="rounded-3xl border border-white/40 bg-white/85 p-6 shadow-lg backdrop-blur transition-transform duration-300 hover:-translate-y-1"
           >
-            <div class="w-12 h-12 rounded-2xl bg-brand-bg-soft/60 text-brand-primary mx-auto flex items-center justify-center mb-3" aria-hidden="true">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path :d="stat.path" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-              </svg>
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-primary text-brand-dark" aria-hidden="true">
+              <span class="material-symbols-outlined text-[26px]" style="font-variation-settings: 'FILL' 1">{{ c.icon }}</span>
             </div>
-            <p class="text-3xl sm:text-4xl font-black font-display text-white">{{ stat.value }}</p>
-            <p class="text-xs sm:text-sm text-brand-neutral font-medium mt-1">{{ stat.label }}</p>
+            <p class="mt-4 font-display text-2xl font-black text-brand-dark">{{ c.title }}</p>
+            <p class="mt-1 text-sm text-ink-soft">{{ c.text }}</p>
           </div>
         </div>
       </div>
@@ -663,7 +677,7 @@
               Déjanos tu mensaje para iniciar tu proceso de adopción, registrar tu refugio o sumarte como voluntario en
               Bolivia.
             </p>
-            <form class="space-y-5" @submit.prevent>
+            <form class="space-y-5" @submit.prevent="sendContact" @reset="contactMsg = ''; contactError = ''">
               <div>
                 <label class="block text-xs font-bold text-ink-soft uppercase tracking-wider mb-1" for="full-name">Nombre Completo</label>
                 <div class="relative">
@@ -672,6 +686,9 @@
                     class="w-full rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white pl-11 pr-4 py-3"
                     id="full-name"
                     name="full-name"
+                    v-model="contact.name"
+                    required
+                    maxlength="80"
                     placeholder="Ej: Patricia Mendoza"
                     type="text"
                   >
@@ -685,6 +702,8 @@
                     class="w-full rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white pl-11 pr-4 py-3"
                     id="phone"
                     name="phone"
+                    v-model="contact.phone"
+                    maxlength="20"
                     placeholder="Ej: +591 70000000"
                     type="tel"
                   >
@@ -698,6 +717,8 @@
                     class="w-full rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white pl-11 pr-4 py-3"
                     id="email"
                     name="email"
+                    v-model="contact.email"
+                    required
                     placeholder="ejemplo@correo.com"
                     type="email"
                   >
@@ -711,6 +732,7 @@
                     class="w-full appearance-none rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white pl-11 pr-10 py-3"
                     id="interest"
                     name="interest"
+                    v-model="contact.interest"
                   >
                     <option>Quiero adoptar responsablemente</option>
                     <option>Soy un albergue / refugio y quiero registrarme</option>
@@ -720,6 +742,21 @@
                   <span class="material-symbols-outlined absolute right-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none" aria-hidden="true">expand_more</span>
                 </div>
               </div>
+              <div>
+                <label class="block text-xs font-bold text-ink-soft uppercase tracking-wider mb-1" for="contact-message">Mensaje</label>
+                <textarea
+                  class="w-full rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white px-4 py-3"
+                  id="contact-message"
+                  name="message"
+                  v-model="contact.message"
+                  required
+                  rows="4"
+                  maxlength="500"
+                  placeholder="Cuéntanos en qué podemos ayudarte (mínimo 10 caracteres)"
+                ></textarea>
+              </div>
+              <p v-if="contactError" class="text-sm text-alert" role="alert">{{ contactError }}</p>
+              <p v-if="contactMsg" class="text-sm font-semibold text-primary-deep" role="status">{{ contactMsg }}</p>
               <div class="pt-2 flex items-center gap-4">
                 <button
                   class="px-7 py-3 rounded-xl bg-brand-primary text-brand-dark font-bold text-sm shadow-md hover:bg-primary-hover hover:-translate-y-0.5 transition-all duration-200 flex-1 sm:flex-none inline-flex items-center justify-center gap-2"
@@ -776,7 +813,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-brand-primary/20">
           <div class="lg:col-span-5 space-y-4">
             <router-link to="/" class="flex items-center gap-3" aria-label="MatchPet">
-              <div class="w-10 h-10 rounded-xl bg-brand-primary flex items-center justify-center text-white">
+              <div class="w-10 h-10 rounded-xl bg-brand-primary flex items-center justify-center text-[#040404]">
                 <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 13.5c-1.6 0-3 1.2-3 2.8 0 1.9 1.6 3.7 3 3.7s3-1.8 3-3.7c0-1.6-1.4-2.8-3-2.8zm-4.7-2.7c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm9.4 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7.2-4.5c-1.2 0-2.2 1-2.2 2.2 0 1.2 1 2.2 2.2 2.2s2.2-1 2.2-2.2c0-1.2-1-2.2-2.2-2.2zm5 0c-1.2 0-2.2 1-2.2 2.2 0 1.2 1 2.2 2.2 2.2s2.2-1 2.2-2.2c0-1.2-1-2.2-2.2-2.2z"></path>
                 </svg>
@@ -819,7 +856,9 @@
               <a
                 v-for="social in socials"
                 :key="social.name"
-                href="#"
+                :href="SOCIAL_URLS[social.name] || 'https://www.instagram.com/'"
+                target="_blank"
+                rel="noopener noreferrer"
                 :aria-label="social.name"
                 class="w-9 h-9 rounded-xl bg-white border border-brand-primary/20 text-brand-primary flex items-center justify-center hover:bg-brand-primary hover:text-white hover:-translate-y-0.5 transition-all duration-200"
               >
@@ -847,7 +886,7 @@
             <ul class="space-y-2 text-xs sm:text-sm text-ink-soft">
               <li><a href="#hero" class="hover:text-brand-primary transition">Inicio</a></li>
               <li><a href="#empresa" class="hover:text-brand-primary transition">Sobre Nosotros</a></li>
-              <li><a href="#discovery" class="hover:text-brand-primary transition">Discovery Razas</a></li>
+              <li><a href="#discovery" class="hover:text-brand-primary transition">Descúbrelos</a></li>
               <li><a href="#testimonios" class="hover:text-brand-primary transition">Casos de Éxito</a></li>
               <li><a href="#contacto" class="hover:text-brand-primary transition">Contacto</a></li>
             </ul>
@@ -863,9 +902,9 @@
             para las mascotas.
           </p>
           <div class="flex flex-wrap justify-center gap-6">
-            <a href="#" class="hover:underline">Políticas de Privacidad</a>
-            <a href="#" class="hover:underline">Términos de Adopción</a>
-            <a href="#" class="hover:underline">Seguridad</a>
+            <a href="mailto:contacto@matchpet.bo?subject=Pol%C3%ADticas%20de%20privacidad" class="hover:underline">Políticas de Privacidad</a>
+            <a href="mailto:contacto@matchpet.bo?subject=T%C3%A9rminos%20de%20adopci%C3%B3n" class="hover:underline">Términos de Adopción</a>
+            <a href="mailto:contacto@matchpet.bo?subject=Seguridad" class="hover:underline">Seguridad</a>
           </div>
         </div>
       </div>
@@ -992,7 +1031,8 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { validateEmail, validateName, validatePhone } from '../utils/validators'
 
 /* ═══════════════════════════════════════════════════════════
    CONFIGURACIÓN
@@ -1147,7 +1187,7 @@ const benefits = [
 const categories = [
   { id: 'perros', label: 'Perros', icon: 'pets' },
   { id: 'gatos', label: 'Gatos', icon: 'pets' },
-  { id: 'otros', label: 'Otros', icon: 'flare' },
+  { id: 'otros', label: 'Otros', icon: 'cruelty_free' },
 ]
 
 /* ── Fichas de "Descúbrelos" ──────────────────────────────
@@ -1157,113 +1197,152 @@ const categories = [
 const pets = [
   // ── PERROS ──
   {
-    id: 'chihuahua-dog',
+    id: 'labrador',
     especie: 'perros',
-    name: 'CHIHUAHUA DOG',
-    emoji: '🐕',
-    grad: 'from-brand-primary/20 to-brand-secondary/25',
-    origin: 'Pando',
+    name: 'Labrador',
+    img: '/descubrelos/labrador.jpg',
+    alt: 'Perro labrador de pelaje claro descansando en un sofá',
+    size: 'Grande',
+    tags: ['Cariñoso', 'Sociable', 'Fácil de entrenar'],
     traits: [
       { label: 'Necesidad de ejercicio', value: 'Alto', pct: 85 },
-      { label: 'Convivencia con niños', value: 'Media', pct: 60 },
+      { label: 'Convivencia con niños', value: 'Muy alto', pct: 95 },
     ],
-    text: 'Canes vivaces y afectuosos con sus dueños. Ideales para departamentos y espacios reducidos.',
+    text: 'Noble y amistoso, se lleva bien con todos. Ideal para familias activas con patio o espacio para jugar.',
   },
   {
-    id: 'dachshund-dog',
+    id: 'golden',
     especie: 'perros',
-    name: 'DACHSHUND DOG',
-    emoji: '🐕',
-    grad: 'from-brand-secondary/40 to-brand-secondary/25',
-    origin: 'Alemania',
+    name: 'Golden Retriever',
+    img: '/descubrelos/golden.jpg',
+    alt: 'Cachorro golden retriever caminando sobre un camino de piedra',
+    size: 'Grande',
+    tags: ['Dócil', 'Paciente', 'Leal'],
+    traits: [
+      { label: 'Necesidad de ejercicio', value: 'Alto', pct: 80 },
+      { label: 'Convivencia con niños', value: 'Muy alto', pct: 95 },
+    ],
+    text: 'Paciente, inteligente y muy apegado a su familia. Un compañero perfecto para niños y adultos mayores.',
+  },
+  {
+    id: 'beagle',
+    especie: 'perros',
+    name: 'Beagle',
+    img: '/descubrelos/beagle.jpg',
+    alt: 'Cachorro beagle de ojos expresivos con collar',
+    size: 'Mediano',
+    tags: ['Curioso', 'Alegre', 'Olfato fino'],
+    traits: [
+      { label: 'Necesidad de ejercicio', value: 'Moderado', pct: 65 },
+      { label: 'Convivencia con niños', value: 'Alto', pct: 85 },
+    ],
+    text: 'Alegre y juguetón, le encanta explorar. Se adapta bien a casas y departamentos si sale a pasear a diario.',
+  },
+  {
+    id: 'criollo',
+    especie: 'perros',
+    name: 'Mestizo criollo',
+    img: '/descubrelos/mestizo.jpg',
+    alt: 'Perro mestizo de pelaje dorado sentado junto a una ventana',
+    size: 'Mediano',
+    tags: ['Resistente', 'Agradecido', 'Adaptable'],
     traits: [
       { label: 'Necesidad de ejercicio', value: 'Moderado', pct: 60 },
-      { label: 'Convivencia con niños', value: 'Alto', pct: 80 },
+      { label: 'Convivencia con niños', value: 'Alto', pct: 85 },
     ],
-    text: 'Valientes y curiosos, destacan por su agilidad olfativa, lealtad y carácter jovial con los niños.',
-  },
-  {
-    id: 'poodle-dog',
-    especie: 'perros',
-    name: 'POODLE DOG',
-    emoji: '🐩',
-    grad: 'from-brand-secondary/25 to-brand-secondary/25',
-    origin: 'Francia / Alemania',
-    traits: [
-      { label: 'Necesidad de ejercicio', value: 'Alto', pct: 90 },
-      { label: 'Convivencia con niños', value: 'Muy Alto', pct: 95 },
-    ],
-    text: 'Una de las razas más inteligentes del mundo, hipoalergénicos e idóneos para compañía.',
-  },
-  {
-    id: 'pug-dog',
-    especie: 'perros',
-    name: 'PUG DOG',
-    emoji: '🐶',
-    grad: 'from-brand-secondary/25 to-brand-primary/20',
-    origin: 'China',
-    traits: [
-      { label: 'Necesidad de ejercicio', value: 'Bajo', pct: 35 },
-      { label: 'Convivencia con niños', value: 'Muy Alto', pct: 90 },
-    ],
-    text: 'Robustos, cariñosos y de personalidad cómica. Ideales para convivir en paz en el hogar.',
+    text: 'Los mestizos son los más abandonados y los más agradecidos. Fuertes, sanos y con un carácter único.',
   },
 
   // ── GATOS ──
   {
-    id: 'siamese-cat',
+    id: 'siames',
     especie: 'gatos',
-    name: 'SIAMESE CAT',
-    emoji: '🐈',
-    grad: 'from-brand-secondary/25 to-brand-secondary/25',
-    origin: 'Tailandia',
+    name: 'Siamés',
+    img: '/descubrelos/siames.jpg',
+    alt: 'Gato siamés de ojos azules mirando a la cámara',
+    size: 'Mediano',
+    tags: ['Comunicativo', 'Inteligente', 'Apegado'],
     traits: [
       { label: 'Necesidad de ejercicio', value: 'Alto', pct: 80 },
-      { label: 'Convivencia con niños', value: 'Alto', pct: 85 },
+      { label: 'Convivencia con niños', value: 'Alto', pct: 80 },
     ],
-    text: 'Inteligentes, curiosos y muy afectuosos. Necesitan compañía y estímulos constantes.',
+    text: 'Curioso y muy conversador. Necesita compañía y juegos para sentirse feliz en casa.',
   },
   {
-    id: 'maine-coon-cat',
+    id: 'naranja',
     especie: 'gatos',
-    name: 'MAINE COON CAT',
-    emoji: '🐈',
-    grad: 'from-brand-secondary/40 to-brand-secondary/25',
-    origin: 'Estados Unidos',
+    name: 'Atigrado naranja',
+    img: '/descubrelos/naranja.jpg',
+    alt: 'Gato atigrado de color naranja claro recostado',
+    size: 'Mediano',
+    tags: ['Mimoso', 'Tranquilo', 'Sociable'],
     traits: [
-      { label: 'Necesidad de ejercicio', value: 'Moderado', pct: 65 },
-      { label: 'Convivencia con niños', value: 'Muy Alto', pct: 88 },
+      { label: 'Necesidad de ejercicio', value: 'Moderado', pct: 55 },
+      { label: 'Convivencia con niños', value: 'Muy alto', pct: 90 },
     ],
-    text: 'Los gatos domésticos más grandes. Dóciles, pacientes y excelentes con familias numerosas.',
+    text: 'Cariñoso y relajado, disfruta de las caricias y de dormir al sol. Excelente con los niños.',
   },
   {
-    id: 'persian-cat',
+    id: 'gris',
     especie: 'gatos',
-    name: 'PERSIAN CAT',
-    emoji: '🐈',
-    grad: 'from-brand-secondary/25 to-brand-primary/20',
-    origin: 'Persia (Irán)',
+    name: 'Gato gris',
+    img: '/descubrelos/gris.jpg',
+    alt: 'Gato gris de ojos verdes sentado sobre el pasto',
+    size: 'Mediano',
+    tags: ['Sereno', 'Independiente', 'Limpio'],
+    traits: [
+      { label: 'Necesidad de ejercicio', value: 'Moderado', pct: 50 },
+      { label: 'Convivencia con niños', value: 'Alto', pct: 75 },
+    ],
+    text: 'Tranquilo y elegante, se acostumbra rápido a la rutina del hogar. Ideal para departamentos.',
+  },
+  {
+    id: 'persa',
+    especie: 'gatos',
+    name: 'Persa',
+    img: '/descubrelos/persa.jpg',
+    alt: 'Gatito persa de pelaje blanco y ojos azules',
+    size: 'Mediano',
+    tags: ['Sereno', 'Dulce', 'Hogareño'],
     traits: [
       { label: 'Necesidad de ejercicio', value: 'Bajo', pct: 30 },
-      { label: 'Convivencia con niños', value: 'Media', pct: 50 },
+      { label: 'Convivencia con niños', value: 'Medio', pct: 55 },
     ],
-    text: 'Serenos, nobles y de pelaje denso. Necesitan cepillado regular y ambientes tranquilos.',
+    text: 'Dulce y tranquilo, de pelaje largo que pide cepillado frecuente. Prefiere ambientes calmados.',
   },
+
+  // ── OTROS ──
   {
-    id: 'callejero-boliviano',
-    especie: 'gatos',
-    name: 'CALLEJERO BOLIVIANO',
-    emoji: '🐈',
-    grad: 'from-brand-secondary/25 to-brand-primary/20',
-    origin: 'Bolivia',
+    id: 'conejo',
+    especie: 'otros',
+    name: 'Conejo enano',
+    img: '/descubrelos/conejo.jpg',
+    alt: 'Conejo enano de pelaje claro sobre el pasto',
+    size: 'Pequeño',
+    tags: ['Tierno', 'Activo', 'Sociable'],
     traits: [
       { label: 'Necesidad de ejercicio', value: 'Moderado', pct: 60 },
+      { label: 'Convivencia con niños', value: 'Alto', pct: 80 },
+    ],
+    text: 'Dulce y curioso, necesita espacio para saltar y mucha verdura fresca. Ideal con niños que lo traten con suavidad.',
+  },
+  {
+    id: 'cuy',
+    especie: 'otros',
+    name: 'Cuy de compañía',
+    img: '/descubrelos/cuy.jpg',
+    alt: 'Cuy de pelaje anaranjado entre paja',
+    size: 'Pequeño',
+    tags: ['Amigable', 'Simpático', 'Tranquilo'],
+    traits: [
+      { label: 'Necesidad de ejercicio', value: 'Bajo', pct: 35 },
       { label: 'Convivencia con niños', value: 'Alto', pct: 85 },
     ],
-    text: 'Resilientes, ágiles y sociables. El perfil que mejor se adapta a la vida urbana y a los cambios de hogar.',
+    text: 'Pequeño, tranquilo y muy sociable. Se comunica con chillidos suaves y disfruta de la compañía diaria.',
   },
 ]
 
+const SOCIAL_URLS = { Instagram: 'https://www.instagram.com/', Facebook: 'https://www.facebook.com/', LinkedIn: 'https://www.linkedin.com/' }
 const socials = [
   {
     name: 'Instagram',
@@ -1279,27 +1358,11 @@ const socials = [
   },
 ]
 
-const stats = [
-  {
-    value: '1000+',
-    label: 'Adoptantes Felices',
-    path: 'M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
-  },
-  {
-    value: '500+',
-    label: 'Mascotas Adoptadas',
-    path: 'M21 8a2.5 2.5 0 00-2.5-2.5c-1.3 0-2.4.9-2.5 2.1A2.5 2.5 0 0013.5 8c-1.3 0-2.4.9-2.5 2.1A2.5 2.5 0 008.5 10c-1.3 0-2.4.9-2.5 2.1A2.5 2.5 0 003 14.5 2.5 2.5 0 005.5 17c.7 0 1.3-.3 1.8-.7l4.7 4.7 4.7-4.7c.5.4 1.1.7 1.8.7a2.5 2.5 0 002.5-2.5c0-1.3-.9-2.4-2.1-2.5A2.5 2.5 0 0021 8z',
-  },
-  {
-    value: '98%',
-    label: 'Matches Compatibles',
-    path: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
-  },
-  {
-    value: '14',
-    label: 'Refugios Aliados',
-    path: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
-  },
+const commitments = [
+  { icon: 'cake', title: '10 a 15 años', text: 'de compañía puede darte un perro. Adoptar es pensar a largo plazo.' },
+  { icon: 'pets', title: '15 a 20 años', text: 'puede vivir un gato doméstico: será parte de tu familia por mucho tiempo.' },
+  { icon: 'home', title: 'Un hogar para siempre', text: 'Adoptar significa nunca abandonar. Si algo cambia, buscamos una solución juntos.' },
+  { icon: 'vaccines', title: 'Salud al día', text: 'Vacunas, desparasitación y control veterinario cada año para que viva sano.' },
 ]
 
 const testimonials = [
@@ -1453,6 +1516,26 @@ const onScroll = () => {
    CICLO DE VIDA
    ═══════════════════════════════════════════════════════════ */
 const loggedOutMsg = ref(false)
+
+// Formulario de contacto: abre el correo del usuario con la consulta ya redactada (no hay backend de mensajes).
+const contact = reactive({ name: '', phone: '', email: '', interest: 'Quiero adoptar responsablemente', message: '' })
+const contactMsg = ref('')
+const contactError = ref('')
+function sendContact() {
+  contactMsg.value = ''
+  contactError.value = ''
+  const nameErr = validateName(contact.name, 'El nombre')
+  const emailErr = validateEmail(contact.email)
+  const phoneErr = contact.phone.trim() ? validatePhone(contact.phone) : ''
+  const msgErr = contact.message.trim().length < 10 ? 'El mensaje debe tener al menos 10 caracteres.' : ''
+  if (nameErr || emailErr || phoneErr || msgErr) {
+    contactError.value = nameErr || emailErr || phoneErr || msgErr
+    return
+  }
+  const body = `Nombre: ${contact.name.trim()}\nTeléfono: ${contact.phone.trim() || '—'}\nCorreo: ${contact.email.trim()}\nInterés: ${contact.interest}\n\n${contact.message.trim()}`
+  window.location.href = `mailto:contacto@matchpet.bo?subject=${encodeURIComponent('Consulta desde MatchPet')}&body=${encodeURIComponent(body)}`
+  contactMsg.value = 'Abrimos tu aplicación de correo con la consulta lista para enviar. ¡Gracias por escribirnos!'
+}
 
 onMounted(() => {
   try {

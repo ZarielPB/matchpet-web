@@ -28,7 +28,7 @@
           </router-link>
           <router-link
             to="/registro"
-            class="hidden sm:inline-flex px-5 py-2 rounded-xl bg-primary text-white text-[13px] font-bold shadow-btn-primary hover:bg-primary-hover hover:-translate-y-0.5 transition-all duration-200"
+            class="hidden sm:inline-flex px-5 py-2 rounded-xl bg-primary text-[#040404] text-[13px] font-bold shadow-btn-primary hover:bg-primary-hover hover:-translate-y-0.5 transition-all duration-200"
           >
             Registrarse
           </router-link>
@@ -58,7 +58,7 @@
                 <div class="flex items-center justify-between">
                   <h1 class="text-[28px] leading-[32px] font-extrabold tracking-tight">
                     <span class="text-primary block">BIENVENIDO A</span>
-                    <span class="text-teal block">MATCH PET</span>
+                    <span class="text-teal block">MATCHPET</span>
                   </h1>
                   <span class="material-symbols-outlined text-brand-primary/40 text-[48px] select-none pointer-events-none" style="font-variation-settings: 'FILL' 1;">pets</span>
                 </div>
@@ -68,7 +68,7 @@
               <!-- ============ FORMULARIO LOGIN ============ -->
               <form v-if="!showReset" class="space-y-4" @submit.prevent="handleLogin">
                 <div>
-                  <label class="mp-label" for="email">Correo electrónico / Nombre completo</label>
+                  <label class="mp-label" for="email">Correo electrónico</label>
                   <div class="relative">
                     <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none">mail</span>
                     <input
@@ -77,7 +77,7 @@
                       required
                       id="email"
                       class="mp-input"
-                      placeholder="Ej: Juan Alex Arce Machaca"
+                      autocomplete="email" placeholder="ejemplo@correo.com"
                     />
                   </div>
                 </div>
@@ -92,7 +92,7 @@
                       required
                       id="password"
                       class="mp-input-pass"
-                      placeholder="Tu contraseña secreta"
+                      autocomplete="current-password" placeholder="Tu contraseña"
                     />
                     <button
                       type="button"
@@ -106,10 +106,7 @@
                 </div>
 
                 <div class="flex items-center justify-between pt-1 text-[13px]">
-                  <label class="flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" class="w-4 h-4 rounded text-primary border-outline-soft focus:ring-primary focus:ring-offset-0 cursor-pointer accent-primary" />
-                    <span class="text-ink-soft font-medium">Recordarme</span>
-                  </label>
+                  <span></span>
                   <button
                     type="button"
                     @click="showReset = true"
@@ -126,7 +123,7 @@
 
                 <div class="pt-2">
                   <button type="submit" :disabled="authStore.loading" class="mp-btn-primary">
-                    <span>{{ authStore.loading ? 'Ingresando...' : 'Sign Up / Iniciar Sesión' }}</span>
+                    <span>{{ authStore.loading ? 'Ingresando...' : 'Iniciar sesión' }}</span>
                     <span class="material-symbols-outlined text-[19px]">login</span>
                   </button>
                 </div>
@@ -261,7 +258,7 @@
           <span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">pets</span>
           <span class="text-[16px] text-primary font-bold">MatchPet</span>
         </div>
-        <p class="text-xs text-ink-soft">© 2024 MatchPet. Plataforma ética de adopción y bienestar animal. Todos los derechos reservados.</p>
+        <p class="text-xs text-ink-soft">© {{ new Date().getFullYear() }} MatchPet. Plataforma ética de adopción y bienestar animal. Todos los derechos reservados.</p>
       </div>
     </footer>
   </div>
@@ -269,12 +266,13 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
 import { supabase } from '../services/supabaseClient'
 import { translateAuthError } from '../utils/errorMessages'
 
 const router = useRouter()
+const route = useRoute()
 const authStore = useAuthStore()
 
 // --- Login ---
@@ -283,9 +281,15 @@ const password = ref('')
 const showPassword = ref(false)
 
 const handleLogin = async () => {
-  const result = await authStore.login(email.value, password.value)
+  const result = await authStore.login(email.value.trim(), password.value)
   if (result.success) {
     sessionStorage.setItem('showWelcomeModal', 'true')
+    // Vuelve a la pantalla que se pidió antes del login (solo rutas internas, nunca URLs externas).
+    const target = String(route.query.redirect || '')
+    if (target.startsWith('/') && !target.startsWith('//')) {
+      router.push(target)
+      return
+    }
     // Redirigir según el rol que acaba de cargar el store
     if (authStore.userRole === 'refugio') {
       router.push('/refugio/dashboard')
@@ -305,7 +309,7 @@ const handleReset = async () => {
   resetMsg.value = ''
   resetError.value = ''
   try {
-    const { error } = await supabase.auth.resetPasswordForEmail(resetEmail.value, {
+    const { error } = await supabase.auth.resetPasswordForEmail(resetEmail.value.trim(), {
       redirectTo: `${window.location.origin}/reset-password`
     })
     if (error) throw error

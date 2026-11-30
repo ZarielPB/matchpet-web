@@ -14,7 +14,7 @@
           :key="f.value"
           type="button"
           class="min-h-[44px] rounded-full px-4 py-1.5 text-sm font-semibold transition sm:min-h-0"
-          :class="filter === f.value ? 'bg-[#BA8C71] text-white' : 'border border-[#A3AEB9]/30 bg-white text-[#040404] hover:bg-[#FCD8B8]/40'"
+          :class="filter === f.value ? 'bg-[#BA8C71] text-[#040404]' : 'border border-[#A3AEB9]/30 bg-white text-[#040404] hover:bg-[#FCD8B8]/40'"
           :aria-pressed="filter === f.value"
           @click="filter = f.value"
         >{{ f.label }}</button>
@@ -51,7 +51,7 @@
           <button
             v-if="r.status !== 'cerrado'"
             type="button"
-            class="mt-3 min-h-[44px] rounded-xl bg-[#BA8C71] px-4 text-sm font-bold text-white transition hover:bg-[#E1A16C] sm:min-h-0 sm:py-1.5"
+            class="mt-3 min-h-[44px] rounded-xl bg-[#BA8C71] px-4 text-sm font-bold text-[#040404] transition hover:bg-[#E1A16C] sm:min-h-0 sm:py-1.5"
             @click="toRespond = r"
           >{{ r.status === 'pendiente' ? 'Responder' : 'Responder de nuevo' }}</button>
         </li>
@@ -82,7 +82,7 @@ const FILTERS = [
 ]
 const BADGES = {
   pendiente: { label: 'Pendiente', class: 'bg-[#FCD8B8] text-[#040404]' },
-  respondido: { label: 'Respondido', class: 'bg-[#BA8C71] text-white' },
+  respondido: { label: 'Respondido', class: 'bg-[#BA8C71] text-[#040404]' },
   cerrado: { label: 'Cerrado', class: 'bg-[#A3AEB9]/30 text-[#040404]' }
 }
 const badge = (status) => BADGES[status] || BADGES.pendiente

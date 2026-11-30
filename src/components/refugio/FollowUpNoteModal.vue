@@ -14,7 +14,7 @@
             :key="t.value"
             type="button"
             class="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition"
-            :class="type === t.value ? 'border-[#BA8C71] bg-[#BA8C71] text-white' : 'border-[#A3AEB9]/40 bg-white text-[#040404] hover:bg-[#FCD8B8]/40'"
+            :class="type === t.value ? 'border-[#BA8C71] bg-[#BA8C71] text-[#040404]' : 'border-[#A3AEB9]/40 bg-white text-[#040404] hover:bg-[#FCD8B8]/40'"
             :aria-pressed="type === t.value"
             @click="type = t.value"
           >
@@ -23,7 +23,7 @@
         </div>
 
         <label for="note-date" class="mp-label mt-4">Fecha *</label>
-        <input id="note-date" v-model="date" type="date" class="h-12 w-full rounded-xl border border-edge bg-white px-3 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
+        <input id="note-date" v-model="date" type="date" :max="today()" class="h-12 w-full rounded-xl border border-edge bg-white px-3 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
 
         <label for="note-text" class="mp-label mt-4">Observaciones *</label>
         <textarea

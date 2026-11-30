@@ -12,7 +12,7 @@
             :key="k.value"
             type="button"
             class="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition"
-            :class="kind === k.value ? 'border-[#BA8C71] bg-[#BA8C71] text-white' : 'border-[#A3AEB9]/40 bg-white text-[#040404] hover:bg-[#FCD8B8]/40'"
+            :class="kind === k.value ? 'border-[#BA8C71] bg-[#BA8C71] text-[#040404]' : 'border-[#A3AEB9]/40 bg-white text-[#040404] hover:bg-[#FCD8B8]/40'"
             :aria-pressed="kind === k.value"
             @click="kind = k.value"
           >

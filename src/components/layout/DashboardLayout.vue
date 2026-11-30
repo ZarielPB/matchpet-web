@@ -21,7 +21,7 @@
     >
       <div class="flex h-20 shrink-0 items-center justify-between px-5">
         <RouterLink to="/" class="flex items-center gap-3" aria-label="MatchPet inicio">
-          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#BA8C71] text-white">
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#BA8C71] text-[#040404]">
             <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1" aria-hidden="true">pets</span>
           </span>
           <span class="font-display text-xl font-black tracking-tight text-[#040404]">
@@ -80,7 +80,7 @@
 
       <div class="shrink-0 border-t border-[#A3AEB9]/20 p-3">
         <div class="flex items-center gap-3 rounded-xl px-2 py-2">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#BA8C71] text-sm font-bold text-white">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#BA8C71] text-sm font-bold text-[#040404]">
             {{ initials }}
           </span>
           <div class="min-w-0">
@@ -257,7 +257,9 @@ async function handleLogout() {
   await authStore.logout()
   // HU-04 CA#4/#5: a la landing, que muestra la confirmación.
   sessionStorage.setItem('loggedOut', '1')
-  router.push('/')
+  // Recarga completa: vacía los stores (favoritos, refugio, avisos, chat) para que
+  // la siguiente persona que inicie sesión en este navegador no vea datos ajenos.
+  window.location.assign('/')
 }
 
 watch(() => route.path, () => {

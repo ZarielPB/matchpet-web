@@ -20,6 +20,17 @@ test.describe('seguridad por rol (API)', () => {
     expect((await c.rpc('match_recommendations')).error).not.toBeNull()
   })
 
+  test('nadie puede cambiarse el rol ni el correo (escalada de privilegios)', async () => {
+    const me = await api('adoptante'); const { data: { user } } = await me.auth.getUser()
+    const attempt = await me.from('profiles').update({ role: 'refugio' }).eq('id', user.id).select('role')
+    // Si la base aún permite el cambio, se revierte para no dejar la cuenta de demostración alterada.
+    if (!attempt.error && attempt.data?.length) await me.from('profiles').update({ role: 'adoptante' }).eq('id', user.id)
+    expect(attempt.error, 'UPDATE de profiles.role debe estar denegado (aplicar la migración 20240000000014)').not.toBeNull()
+    expect((await me.from('profiles').update({ email: 'otro@matchpet.test' }).eq('id', user.id)).error).not.toBeNull()
+    const { data: mine } = await me.from('profiles').select('full_name').eq('id', user.id).single()
+    expect((await me.from('profiles').update({ full_name: mine.full_name }).eq('id', user.id)).error).toBeNull() // lo legítimo sigue funcionando
+  })
+
   test('adoptante: solo ve lo suyo y no puede usar funciones del refugio', async () => {
     const me = await api('adoptante'); const { data: { user } } = await me.auth.getUser()
     expect(rows(await me.from('profiles').select('id'))).toBe(1)

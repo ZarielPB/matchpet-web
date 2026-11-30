@@ -16,7 +16,7 @@
       <div v-else-if="store.applications.length === 0" class="rounded-2xl border border-[#A3AEB9]/20 bg-white py-16 text-center shadow-sm">
         <span class="material-symbols-outlined text-[64px] text-ink-soft" style="font-variation-settings: 'FILL' 1" aria-hidden="true">mail</span>
         <p class="mt-3 font-medium text-[#040404]">Aún no has enviado solicitudes.</p>
-        <router-link to="/catalogo" class="mt-5 inline-block rounded-xl bg-[#BA8C71] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#E1A16C]">
+        <router-link to="/catalogo" class="mt-5 inline-block rounded-xl bg-[#BA8C71] px-6 py-2.5 text-sm font-bold text-[#040404] shadow-sm transition hover:bg-[#E1A16C]">
           Explorar catálogo
         </router-link>
       </div>
@@ -108,7 +108,7 @@ const cancelling = ref(false)
 // HU-36 CA#2: pendiente amarillo · aprobada verde · rechazada rojo · cancelada gris.
 const BADGES = {
   pendiente: { label: 'Pendiente', class: 'bg-[#FCD8B8] text-[#040404]' },
-  aprobada: { label: 'Aprobada', class: 'bg-[#BA8C71] text-white' },
+  aprobada: { label: 'Aprobada', class: 'bg-[#BA8C71] text-[#040404]' },
   rechazada: { label: 'Rechazada', class: 'bg-alert-container text-alert' },
   cancelada: { label: 'Cancelada', class: 'bg-[#A3AEB9]/30 text-[#040404]' },
   completada: { label: 'Completada', class: 'bg-[#E1A16C] text-[#040404]' }

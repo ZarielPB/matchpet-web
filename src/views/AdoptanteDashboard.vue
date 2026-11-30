@@ -22,7 +22,7 @@
     <!-- Hero de bienvenida -->
     <section class="hero-fade mb-6 rounded-2xl border border-[#E1A16C]/30 bg-[#FCD8B8]/40 p-6 sm:p-8">
       <div class="flex items-start gap-4">
-        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#BA8C71] text-white">
+        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#BA8C71] text-[#040404]">
           <span
             class="material-symbols-outlined text-[26px]"
             style="font-variation-settings: 'FILL' 1"

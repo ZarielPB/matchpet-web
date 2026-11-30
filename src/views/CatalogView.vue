@@ -274,7 +274,7 @@ function goToDetail(pet) {
 
 async function handleToggleFavorite(pet) {
   if (!authStore.isAuthenticated) {
-    router.push('/login')
+    router.push({ path: '/login', query: { redirect: '/catalogo' } })
     return
   }
   const result = await petStore.toggleFavorite(pet.id)
@@ -298,7 +298,7 @@ const PublicShell = {
           { class: 'sticky top-0 z-30 border-b border-[#A3AEB9]/20 bg-white/90 backdrop-blur-md' },
           h('div', { class: 'mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5' }, [
             h(RouterLink, { to: '/', class: 'flex items-center gap-2.5' }, () => [
-              h('span', { class: 'flex h-9 w-9 items-center justify-center rounded-xl bg-[#BA8C71] text-white' }, [
+              h('span', { class: 'flex h-9 w-9 items-center justify-center rounded-xl bg-[#BA8C71] text-[#040404]' }, [
                 h(
                   'span',
                   { class: 'material-symbols-outlined text-[20px]', style: "font-variation-settings: 'FILL' 1" },
@@ -323,7 +323,7 @@ const PublicShell = {
                 RouterLink,
                 {
                   to: '/registro',
-                  class: 'rounded-xl bg-[#BA8C71] px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-[#E1A16C]'
+                  class: 'rounded-xl bg-[#BA8C71] px-4 py-2 text-sm font-bold text-[#040404] shadow-sm transition hover:bg-[#E1A16C]'
                 },
                 () => 'Registrarse'
               )

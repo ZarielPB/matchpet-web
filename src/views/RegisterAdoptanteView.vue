@@ -32,7 +32,7 @@
           </router-link>
           <router-link
             to="/login"
-            class="hidden sm:inline-flex px-5 py-2 rounded-xl bg-primary text-white text-[13px] font-bold shadow-btn-primary hover:bg-primary-hover hover:-translate-y-0.5 transition-all duration-200"
+            class="hidden sm:inline-flex px-5 py-2 rounded-xl bg-primary text-[#040404] text-[13px] font-bold shadow-btn-primary hover:bg-primary-hover hover:-translate-y-0.5 transition-all duration-200"
           >
             Iniciar Sesión
           </router-link>
@@ -56,7 +56,7 @@
               <div class="inline-flex p-1 bg-surface-low rounded-xl">
                 <button
                   type="button"
-                  class="px-4 py-1.5 rounded-lg bg-primary text-white text-[13px] shadow-sm transition-all flex items-center gap-1.5"
+                  class="px-4 py-1.5 rounded-lg bg-primary text-[#040404] text-[13px] shadow-sm transition-all flex items-center gap-1.5"
                 >
                   <span class="material-symbols-outlined text-[16px]">favorite</span>
                   <span>Adoptante</span>
@@ -91,8 +91,9 @@
                 <label class="mp-label" for="nombre">Nombre Completo</label>
                 <div class="relative">
                   <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">person</span>
-                  <input v-model="fullName" id="nombre" name="nombre" type="text" required class="mp-input" placeholder="Ej: Fernando Rojas" />
+                  <input v-model="fullName" id="nombre" name="nombre" type="text" required maxlength="80" autocomplete="name" @blur="validateField('fullName')" @input="fieldErrors.fullName = ''" class="mp-input" placeholder="Ej: Fernando Rojas" />
                 </div>
+                <p v-if="fieldErrors.fullName" class="text-xs text-alert" role="alert">{{ fieldErrors.fullName }}</p>
               </div>
 
               <!-- Celular & Correo -->
@@ -101,8 +102,9 @@
                   <label class="mp-label" for="celular">Celular</label>
                   <div class="relative">
                     <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">smartphone</span>
-                    <input v-model="phone" id="celular" name="celular" type="tel" required class="mp-input" placeholder="Ej: 70000000" />
+                    <input v-model="phone" id="celular" name="celular" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" @blur="validateField('phone')" @input="fieldErrors.phone = ''" class="mp-input" placeholder="Ej: 70000000" />
                   </div>
+                  <p v-if="fieldErrors.phone" class="text-xs text-alert" role="alert">{{ fieldErrors.phone }}</p>
                 </div>
                 <div class="flex flex-col gap-1.5">
                   <label class="mp-label" for="correo">Correo electrónico</label>
@@ -174,13 +176,14 @@
                 </div>
               </div>
 
-              <!-- Checkbox términos (visual) -->
+              <!-- Checkbox términos (obligatorio) -->
               <label class="flex items-start gap-3 mt-1 cursor-pointer select-none group">
-                <input type="checkbox" class="mt-1 h-4 w-4 rounded text-primary focus:ring-primary cursor-pointer accent-primary" />
+                <input v-model="acceptedTerms" @change="fieldErrors.terms = ''" type="checkbox" class="mt-1 h-4 w-4 rounded text-primary focus:ring-primary cursor-pointer accent-primary" />
                 <span class="text-sm text-ink-soft group-hover:text-ink transition-colors">
-                  Acepto los <a href="javascript:void(0)" class="text-primary font-semibold hover:underline">términos y condiciones</a> de adopción responsable
+                  Acepto los <span class="text-primary font-semibold">términos y condiciones</span> de adopción responsable
                 </span>
               </label>
+              <p v-if="fieldErrors.terms" class="text-xs text-alert" role="alert">{{ fieldErrors.terms }}</p>
 
               <!-- Mensajes -->
               <p v-if="validationError" class="text-alert text-sm text-center">{{ validationError }}</p>
@@ -263,7 +266,7 @@
           <span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">pets</span>
           <span class="text-[16px] text-primary font-bold">MatchPet</span>
         </div>
-        <p class="text-xs text-ink-soft">© 2024 MatchPet. Plataforma ética de adopción y bienestar animal. Todos los derechos reservados.</p>
+        <p class="text-xs text-ink-soft">© {{ new Date().getFullYear() }} MatchPet. Plataforma ética de adopción y bienestar animal. Todos los derechos reservados.</p>
       </div>
     </footer>
   </div>
@@ -273,7 +276,7 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
-import { validateEmail, validatePassword, validateConfirm } from '../utils/validators'
+import { validateEmail, validatePassword, validateConfirm, validateName, validatePhone } from '../utils/validators'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -284,12 +287,16 @@ const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
 const validationError = ref('')
-const fieldErrors = reactive({ email: '', password: '', confirm: '' })
+const acceptedTerms = ref(false)
+const fieldErrors = reactive({ fullName: '', phone: '', email: '', password: '', confirm: '', terms: '' })
 
 // HU-10 CA#5-8: validación inline en onBlur y al enviar.
 function validateField(name) {
   fieldErrors[name] =
-    name === 'email' ? validateEmail(email.value)
+    name === 'fullName' ? validateName(fullName.value, 'El nombre')
+    : name === 'phone' ? validatePhone(phone.value)
+    : name === 'terms' ? (acceptedTerms.value ? '' : 'Debes aceptar los términos y condiciones para registrarte.')
+    : name === 'email' ? validateEmail(email.value)
     : name === 'password' ? validatePassword(password.value)
     : validateConfirm(password.value, confirmPassword.value)
   return !fieldErrors[name]
@@ -299,12 +306,10 @@ const showConfirm = ref(false)
 
 const handleRegister = async () => {
   validationError.value = ''
-  const okEmail = validateField('email')
-  const okPass = validateField('password')
-  const okConfirm = validateField('confirm')
-  if (!(okEmail && okPass && okConfirm)) return
+  const oks = ['fullName', 'phone', 'email', 'password', 'confirm', 'terms'].map(validateField)
+  if (!oks.every(Boolean)) return
 
-  const result = await authStore.registerAdoptante(email.value, password.value, fullName.value, phone.value)
+  const result = await authStore.registerAdoptante(email.value.trim(), password.value, fullName.value.trim().replace(/\s+/g, ' '), phone.value.trim())
   if (result.success) {
     // HU-01 CA#6: sesión activa → completar perfil; si no (confirmación por correo), a login.
     if (authStore.isAuthenticated) {

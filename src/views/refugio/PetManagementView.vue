@@ -6,7 +6,7 @@
       <button
         v-if="hasShelter && mode === 'list'"
         type="button"
-        class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#BA8C71] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#E1A16C]"
+        class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#BA8C71] px-5 py-2.5 text-sm font-bold text-[#040404] shadow-sm transition-colors hover:bg-[#E1A16C]"
         @click="startCreate"
       >
         <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1" aria-hidden="true">add</span>
@@ -35,7 +35,7 @@
       </p>
       <router-link
         to="/refugio/perfil"
-        class="mt-4 inline-block rounded-xl bg-[#BA8C71] px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#E1A16C]"
+        class="mt-4 inline-block rounded-xl bg-[#BA8C71] px-6 py-2.5 text-sm font-bold text-[#040404] transition-colors hover:bg-[#E1A16C]"
       >
         Completar mi perfil
       </router-link>

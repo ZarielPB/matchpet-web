@@ -28,7 +28,7 @@
           </router-link>
           <router-link
             to="/registro-refugio"
-            class="px-5 py-2 rounded-xl bg-primary text-white text-[13px] font-bold shadow-btn-primary hover:bg-primary-hover hover:-translate-y-0.5 transition-all duration-200"
+            class="px-5 py-2 rounded-xl bg-primary text-[#040404] text-[13px] font-bold shadow-btn-primary hover:bg-primary-hover hover:-translate-y-0.5 transition-all duration-200"
           >
             Registrarse
           </router-link>
@@ -76,15 +76,17 @@
                       <label class="mp-label" for="resp_name">Nombre completo del responsable</label>
                       <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-4 text-primary text-[18px] pointer-events-none">person</span>
-                        <input v-model="fullName" id="resp_name" type="text" required class="mp-input-soft" placeholder="Ej: María Elena González" />
+                        <input v-model="fullName" id="resp_name" type="text" required maxlength="80" autocomplete="name" @blur="validateField('fullName')" @input="fieldErrors.fullName = ''" class="mp-input-soft" placeholder="Ej: María Elena González" />
                       </div>
+                      <p v-if="fieldErrors.fullName" class="text-xs text-alert" role="alert">{{ fieldErrors.fullName }}</p>
                     </div>
                     <div class="space-y-1">
                       <label class="mp-label" for="resp_phone">Celular de contacto</label>
                       <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-4 text-primary text-[18px] pointer-events-none">call</span>
-                        <input v-model="phone" id="resp_phone" type="tel" required class="mp-input-soft" placeholder="Ej: +591 70000000" />
+                        <input v-model="phone" id="resp_phone" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" @blur="validateField('phone')" @input="fieldErrors.phone = ''" class="mp-input-soft" placeholder="Ej: +591 70000000" />
                       </div>
+                      <p v-if="fieldErrors.phone" class="text-xs text-alert" role="alert">{{ fieldErrors.phone }}</p>
                     </div>
                   </div>
                 </div>
@@ -100,8 +102,9 @@
                       <label class="mp-label" for="shelter_name">Nombre del refugio / albergue</label>
                       <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-4 text-teal text-[18px] pointer-events-none">home_health</span>
-                        <input v-model="shelterName" id="shelter_name" type="text" required class="mp-input-soft" placeholder="Ej: Huellitas de Esperanza" />
+                        <input v-model="shelterName" id="shelter_name" type="text" required maxlength="100" @blur="validateField('shelterName')" @input="fieldErrors.shelterName = ''" class="mp-input-soft" placeholder="Ej: Huellitas de Esperanza" />
                       </div>
+                      <p v-if="fieldErrors.shelterName" class="text-xs text-alert" role="alert">{{ fieldErrors.shelterName }}</p>
                     </div>
 
                     <div class="space-y-1">
@@ -110,11 +113,7 @@
                         <span class="material-symbols-outlined absolute left-4 text-teal text-[18px] pointer-events-none">location_city</span>
                         <select v-model="city" id="shelter_city" required class="mp-input-soft appearance-none pr-10 cursor-pointer">
                           <option value="" disabled>Ciudad</option>
-                          <option value="La Paz">La Paz</option>
-                          <option value="El Alto">El Alto</option>
-                          <option value="Santa Cruz">Santa Cruz</option>
-                          <option value="Cochabamba">Cochabamba</option>
-                          <option value="Otra">Otra</option>
+                          <option v-for="c in CITIES" :key="c" :value="c">{{ c }}</option>
                         </select>
                         <span class="material-symbols-outlined absolute right-4 text-teal pointer-events-none">expand_more</span>
                       </div>
@@ -124,8 +123,9 @@
                       <label class="mp-label" for="shelter_address">Dirección del refugio o centro de acogida</label>
                       <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-4 text-teal text-[18px] pointer-events-none">map</span>
-                        <input v-model="address" id="shelter_address" type="text" required class="mp-input-soft" placeholder="Calle o avenida, zona o barrio" />
+                        <input v-model="address" id="shelter_address" type="text" required maxlength="150" @blur="validateField('address')" @input="fieldErrors.address = ''" class="mp-input-soft" placeholder="Calle o avenida, zona o barrio" />
                       </div>
+                      <p v-if="fieldErrors.address" class="text-xs text-alert" role="alert">{{ fieldErrors.address }}</p>
                     </div>
                   </div>
                 </div>
@@ -204,13 +204,14 @@
                   </div>
                 </div>
 
-                <!-- Aceptación de condiciones (visual) -->
+                <!-- Aceptación de condiciones (obligatoria) -->
                 <div class="flex items-start gap-2 pt-1">
-                  <input id="accept-ethics" type="checkbox" class="mt-1 w-4 h-4 rounded text-primary cursor-pointer accent-primary" />
+                  <input id="accept-ethics" v-model="acceptedTerms" @change="fieldErrors.terms = ''" type="checkbox" class="mt-1 w-4 h-4 rounded text-primary cursor-pointer accent-primary" />
                   <label for="accept-ethics" class="text-xs text-ink-soft cursor-pointer">
                     Declaro que los datos ingresados son fidedignos y acepto el código ético de bienestar animal de MatchPet, así como las directrices para la revisión de postulaciones responsables.
                   </label>
                 </div>
+                <p v-if="fieldErrors.terms" class="text-xs text-alert" role="alert">{{ fieldErrors.terms }}</p>
 
                 <!-- Mensajes de validación y error -->
                 <p v-if="validationError" class="text-alert text-sm text-center">{{ validationError }}</p>
@@ -322,7 +323,7 @@
           <span class="material-symbols-outlined text-teal text-[20px]" style="font-variation-settings: 'FILL' 1;">pets</span>
           <span class="text-[16px] text-ink font-bold">MatchPet</span>
         </div>
-        <p class="text-xs text-ink-soft">© 2024 MatchPet. Plataforma ética de adopción y bienestar animal. Todos los derechos reservados.</p>
+        <p class="text-xs text-ink-soft">© {{ new Date().getFullYear() }} MatchPet. Plataforma ética de adopción y bienestar animal. Todos los derechos reservados.</p>
       </div>
     </footer>
   </div>
@@ -332,7 +333,7 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
-import { validateEmail, validatePassword, validateConfirm } from '../utils/validators'
+import { validateEmail, validatePassword, validateConfirm, validateName, validatePhone, validateText, CITIES } from '../utils/validators'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -346,12 +347,19 @@ const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
 const validationError = ref('')
-const fieldErrors = reactive({ email: '', password: '', confirm: '' })
+const acceptedTerms = ref(false)
+const fieldErrors = reactive({ fullName: '', phone: '', shelterName: '', city: '', address: '', email: '', password: '', confirm: '', terms: '' })
 
 // HU-10 CA#5-8: validación inline en onBlur y al enviar.
 function validateField(name) {
   fieldErrors[name] =
-    name === 'email' ? validateEmail(email.value)
+    name === 'fullName' ? validateName(fullName.value, 'El nombre del responsable')
+    : name === 'phone' ? validatePhone(phone.value)
+    : name === 'shelterName' ? validateText(shelterName.value, 'El nombre del refugio')
+    : name === 'city' ? (city.value ? '' : 'Selecciona la ciudad.')
+    : name === 'address' ? validateText(address.value, 'La dirección', 5, 150)
+    : name === 'terms' ? (acceptedTerms.value ? '' : 'Debes aceptar la declaración para registrar el refugio.')
+    : name === 'email' ? validateEmail(email.value)
     : name === 'password' ? validatePassword(password.value)
     : validateConfirm(password.value, confirmPassword.value)
   return !fieldErrors[name]
@@ -361,19 +369,17 @@ const showConfirm = ref(false)
 
 const handleRegister = async () => {
   validationError.value = ''
-  const okEmail = validateField('email')
-  const okPass = validateField('password')
-  const okConfirm = validateField('confirm')
-  if (!(okEmail && okPass && okConfirm)) return
+  const oks = ['fullName', 'phone', 'shelterName', 'city', 'address', 'email', 'password', 'confirm', 'terms'].map(validateField)
+  if (!oks.every(Boolean)) return
 
   const result = await authStore.registerRefugio(
-    email.value,
+    email.value.trim(),
     password.value,
-    fullName.value,
-    phone.value,
-    shelterName.value,
+    fullName.value.trim().replace(/\s+/g, ' '),
+    phone.value.trim(),
+    shelterName.value.trim(),
     city.value,
-    address.value
+    address.value.trim()
   )
   if (result.success) {
     // HU-02 CA#7: sesión activa → panel del refugio; si no (confirmación por correo), a login.

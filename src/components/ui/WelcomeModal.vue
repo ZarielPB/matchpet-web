@@ -26,7 +26,7 @@
 
         <button
           type="button"
-          class="mt-6 w-full rounded-xl bg-[#BA8C71] px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#E1A16C]"
+          class="mt-6 w-full rounded-xl bg-[#BA8C71] px-6 py-3 text-sm font-bold text-[#040404] shadow-sm transition-colors hover:bg-[#E1A16C]"
           @click="emit('close')"
         >
           Empezar el día

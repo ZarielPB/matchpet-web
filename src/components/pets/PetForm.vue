@@ -8,6 +8,7 @@
           <input
             id="pet-name"
             v-model="form.name"
+            maxlength="60"
             type="text"
             required
             class="form-input"
@@ -39,6 +40,7 @@
           <input
             id="pet-breed"
             v-model="form.breed"
+            maxlength="60"
             type="text"
             class="form-input"
             placeholder="Ej. Labrador (opcional)"
@@ -69,6 +71,7 @@
             v-model.number="form.age_years"
             type="number"
             min="0"
+            max="30"
             step="1"
             required
             class="form-input"
@@ -100,7 +103,8 @@
             id="pet-weight"
             v-model.number="form.weight_kg"
             type="number"
-            min="0"
+            min="0.1"
+            max="120"
             step="0.1"
             class="form-input"
             :class="{ '!border-alert': errors.weight_kg }"
@@ -114,6 +118,7 @@
           <input
             id="pet-health"
             v-model="form.health_status"
+            maxlength="100"
             type="text"
             required
             class="form-input"
@@ -128,6 +133,7 @@
           <textarea
             id="pet-temperament"
             v-model="form.temperament"
+            maxlength="100"
             rows="2"
             class="form-input resize-none"
             placeholder="Ej. Juguetón, cariñoso, buen con niños"
@@ -139,6 +145,7 @@
           <textarea
             id="pet-description"
             v-model="form.description"
+            maxlength="1000"
             rows="3"
             required
             class="form-input resize-none"
@@ -171,6 +178,7 @@
           <textarea
             id="pet-requirements"
             v-model="form.requirements"
+            maxlength="500"
             rows="2"
             class="form-input resize-none"
             placeholder="Ej. Requiere espacio amplio, ideal con experiencia"
@@ -200,7 +208,7 @@
             <input
               id="pet-image"
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               multiple
               class="sr-only"
               @change="onFilesChange"
@@ -310,7 +318,7 @@
           <button
             type="submit"
             :disabled="loading"
-            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#BA8C71] px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#E1A16C] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#BA8C71] px-6 py-3 text-sm font-bold text-[#040404] shadow-sm transition-colors hover:bg-[#E1A16C] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           >
             <span
               class="material-symbols-outlined text-[20px]"
@@ -329,7 +337,7 @@
 
 <script setup>
 import { ref, reactive, computed, onBeforeUnmount, watch } from 'vue'
-import { MAX_IMAGES_PER_PET } from '../../stores/petStore'
+import { IMAGE_TYPES, MAX_IMAGES_PER_PET } from '../../stores/petStore'
 
 const props = defineProps({
   initialData: { type: Object, default: null },
@@ -432,9 +440,9 @@ function addFiles(fileList) {
   const files = Array.from(fileList || [])
   if (files.length === 0) return
 
-  const invalid = files.find((f) => !f.type?.startsWith('image/'))
+  const invalid = files.find((f) => !IMAGE_TYPES.includes(f.type))
   if (invalid) {
-    setError('images', 'Todos los archivos deben ser imágenes.')
+    setError('images', 'Las imágenes deben ser JPG, PNG o WEBP.')
     return
   }
   const tooBig = files.find((f) => f.size > 2 * 1024 * 1024)
@@ -489,16 +497,19 @@ function setError(key, message) {
 
 function validate() {
   const e = {}
-  if (!form.name.trim()) e.name = 'El nombre es obligatorio.'
+  if (form.name.trim().length < 2) e.name = 'El nombre debe tener al menos 2 caracteres.'
   if (!form.species) e.species = 'Selecciona una especie.'
-  if (form.age_years == null || form.age_years < 0 || Number.isNaN(Number(form.age_years))) {
-    e.age_years = 'Ingresa una edad válida (en años).'
+  if (form.age_years === '' || form.age_years == null || Number.isNaN(Number(form.age_years)) || form.age_years < 0 || form.age_years > 30 || !Number.isInteger(Number(form.age_years))) {
+    e.age_years = 'Ingresa una edad válida en años (entero de 0 a 30).'
   }
-  if (form.age_months != null && (form.age_months < 0 || form.age_months > 11 || Number.isNaN(Number(form.age_months)))) {
+  if (form.age_months != null && form.age_months !== '' && (form.age_months < 0 || form.age_months > 11 || !Number.isInteger(Number(form.age_months)))) {
     e.age_months = 'Los meses deben ir de 0 a 11.'
   }
-  if (form.weight_kg != null && (form.weight_kg < 0 || Number.isNaN(Number(form.weight_kg)))) {
-    e.weight_kg = 'Ingresa un peso válido.'
+  if (form.weight_kg != null && form.weight_kg !== '' && (Number.isNaN(Number(form.weight_kg)) || form.weight_kg <= 0 || form.weight_kg > 120)) {
+    e.weight_kg = 'Ingresa un peso válido (mayor a 0 y hasta 120 kg).'
+  }
+  if (Number(form.age_years) === 0 && Number(form.age_months || 0) === 0) {
+    e.age_months = 'Indica la edad: al menos 1 mes o 1 año.'
   }
   if (!form.size) e.size = 'Selecciona un tamaño.'
   if (!form.health_status.trim()) e.health_status = 'El estado de salud es obligatorio.'
@@ -530,7 +541,7 @@ function onSubmit() {
       requirements: form.requirements.trim() || null,
       age_years: Number(form.age_years),
       age_months: form.age_months ? Number(form.age_months) : 0,
-      weight_kg: form.weight_kg != null ? Number(form.weight_kg) : null
+      weight_kg: form.weight_kg != null && form.weight_kg !== '' ? Number(form.weight_kg) : null
     },
     ordered
   )

@@ -113,7 +113,7 @@ const routes = [
   {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
-    redirect: '/'
+    component: () => import('../views/NotFoundView.vue')
   }
 ]
 
@@ -167,5 +167,8 @@ router.beforeEach(async (to, from, next) => {
 
   next()
 })
+
+// El error de login/registro es del store: no debe verse al volver a otra pantalla.
+router.afterEach(() => { useAuthStore().errorMsg = '' })
 
 export default router

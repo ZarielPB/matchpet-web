@@ -11,7 +11,7 @@
             :key="r.value"
             type="button"
             class="min-h-[44px] rounded-full px-4 py-1.5 text-sm font-semibold transition sm:min-h-0"
-            :class="range === r.value ? 'bg-[#BA8C71] text-white' : 'border border-[#A3AEB9]/30 bg-white text-[#040404] hover:bg-[#FCD8B8]/40'"
+            :class="range === r.value ? 'bg-[#BA8C71] text-[#040404]' : 'border border-[#A3AEB9]/30 bg-white text-[#040404] hover:bg-[#FCD8B8]/40'"
             :aria-pressed="range === r.value"
             @click="setRange(r.value)"
           >{{ r.label }}</button>

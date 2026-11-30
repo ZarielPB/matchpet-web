@@ -41,7 +41,13 @@ export const useAuthStore = defineStore('auth', () => {
   // HU-09 CA#1: restaurar la sesión antes de que los guards decidan.
   // Escuchar cambios de sesión (útil para PWA y recargas).
   supabase.auth.onAuthStateChange((event, session) => {
+    const wasAuthenticated = !!user.value
     user.value = session?.user || null
+    // Sesión vencida o cerrada en otra pestaña estando en una pantalla privada:
+    // se vuelve al login en lugar de dejar la pantalla con datos de un usuario ausente.
+    if (event === 'SIGNED_OUT' && wasAuthenticated && /^\/(adoptante|refugio|favoritos)/.test(window.location.pathname)) {
+      window.location.assign('/login')
+    }
     if (session?.user) {
       fetchProfile(session.user.id)
     } else {
@@ -132,7 +138,7 @@ export const useAuthStore = defineStore('auth', () => {
           email: authUser.email,
           full_name: authUser.user_metadata?.full_name || 'Usuario',
           role: authUser.user_metadata?.role || 'adoptante'
-        })
+        }, { onConflict: 'id', ignoreDuplicates: true }) // sin UPDATE: la columna role ya no es editable
       if (upsertError) throw upsertError
 
       await fetchProfile(authUser.id)
@@ -186,12 +192,20 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  // Con confirmación de correo activa, Supabase no devuelve error si el correo ya existe:
+  // responde un usuario sin identidades. Sin este control se mostraría "registro exitoso".
+  function assertNewAccount(data) {
+    if (data?.user && data.user.identities?.length === 0) {
+      throw Object.assign(new Error('User already registered'), { code: 'user_already_exists' })
+    }
+  }
+
   // HU-01: Registro de Adoptante
   async function registerAdoptante(email, password, fullName, phone) {
     loading.value = true
     errorMsg.value = ''
     try {
-      const { error: signUpError } = await supabase.auth.signUp({
+      const { data, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -200,6 +214,7 @@ export const useAuthStore = defineStore('auth', () => {
       })
 
       if (signUpError) throw signUpError
+      assertNewAccount(data)
 
       return { success: true }
     } catch (error) {
@@ -217,7 +232,7 @@ export const useAuthStore = defineStore('auth', () => {
     loading.value = true
     errorMsg.value = ''
     try {
-      const { error: signUpError } = await supabase.auth.signUp({
+      const { data, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -231,6 +246,7 @@ export const useAuthStore = defineStore('auth', () => {
       })
 
       if (signUpError) throw signUpError
+      assertNewAccount(data)
 
       return { success: true }
     } catch (error) {
@@ -269,6 +285,8 @@ export const useAuthStore = defineStore('auth', () => {
     profile.value = null
     profileError.value = ''
     accessDeniedMsg.value = ''
+    adopterProfile.value = null
+    errorMsg.value = ''
     authLoading.value = false
   }
 

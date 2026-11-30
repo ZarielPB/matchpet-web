@@ -9,7 +9,7 @@ const PASS = 'Clave-E2E-2026!'
 test('adoptante nuevo: registro -> perfil obligatorio para solicitar -> cuestionario -> recomendaciones', async ({ page }) => {
   const email = `e2e.adoptante.${stamp}@matchpet.test`
   await page.goto('/registro')
-  await page.locator('#nombre').fill('Persona E2E Adoptante')
+  await page.locator('#nombre').fill('Persona Prueba Adoptante')
   await page.locator('#celular').fill('71234567')
   await page.locator('#correo').fill(email)
   await page.locator('input[type=password]').nth(0).fill(PASS)
@@ -64,7 +64,7 @@ test('refugio nuevo: registro -> bloqueo sin perfil -> perfil -> primera mascota
   acceptDialogs(page)
   const email = `e2e.refugio.${stamp}@matchpet.test`
   await page.goto('/registro-refugio')
-  await page.locator('#resp_name').fill('Responsable E2E')
+  await page.locator('#resp_name').fill('Responsable Prueba')
   await page.locator('#resp_phone').fill('72345678')
   await page.locator('#shelter_name').fill('Refugio E2E Nuevo')
   await page.locator('#shelter_city').selectOption({ index: 1 })
@@ -95,7 +95,7 @@ test('refugio nuevo: registro -> bloqueo sin perfil -> perfil -> primera mascota
     await nav(page, '/refugio/perfil')
     await page.locator('#shelter-name').fill('Refugio E2E Nuevo')
     await page.locator('#shelter-description').fill('Refugio de prueba automática que rescata y da en adopción a perros y gatos.')
-    await page.locator('#shelter-city').fill('La Paz')
+    await page.locator('#shelter-city').selectOption('La Paz')
     await page.getByRole('button', { name: 'Guardar Cambios' }).click()
     await expect(page.getByText(/actualiz|guardad|éxito|creado/i).first()).toBeVisible()
     await nav(page, '/refugio/mascotas')
@@ -114,6 +114,6 @@ test('refugio nuevo: registro -> bloqueo sin perfil -> perfil -> primera mascota
   // Aparece en el catálogo público (sin sesión)
   const anon = await browser.newContext(); const pub = await anon.newPage()
   await pub.goto('/catalogo'); await pub.getByPlaceholder('Buscar por nombre, raza...').fill('E2E Primera')
-  await expect(pub.locator('article', { hasText: 'E2E Primera' })).toBeVisible()
+  await expect(pub.locator('article', { hasText: 'E2E Primera' }).first()).toBeVisible()
   await anon.close()
 })

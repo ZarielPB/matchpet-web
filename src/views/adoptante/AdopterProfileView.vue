@@ -42,9 +42,12 @@
                     v-model="fullName"
                     type="text"
                     required
+                    maxlength="80"
                     class="form-input"
+                    :class="{ '!border-alert': errors.fullName }"
                     placeholder="Tu nombre"
                   />
+                  <p v-if="errors.fullName" class="mt-1 text-xs text-alert">{{ errors.fullName }}</p>
                 </div>
 
                 <div>
@@ -54,6 +57,8 @@
                     v-model.number="form.experience_years"
                     type="number"
                     min="0"
+                    max="80"
+                    step="1"
                     required
                     class="form-input"
                     :class="{ '!border-alert': errors.experience_years }"
@@ -73,6 +78,7 @@
                   id="city"
                   v-model="form.city"
                   type="text"
+                  maxlength="60"
                   class="form-input"
                   :class="{ '!border-alert': errors.city }"
                   placeholder="Ej. La Paz"
@@ -153,9 +159,12 @@
                     id="kids-ages"
                     v-model="form.kids_ages"
                     type="text"
+                    maxlength="60"
                     class="form-input"
+                    :class="{ '!border-alert': errors.kids_ages }"
                     placeholder="Ej. 4, 7 y 10 años"
                   />
+                  <p v-if="errors.kids_ages" class="mt-1 text-xs text-alert">{{ errors.kids_ages }}</p>
                 </div>
 
                 <div v-if="form.has_other_pets === 'true'">
@@ -164,6 +173,7 @@
                     id="other-pets-details"
                     v-model="form.other_pets_details"
                     rows="2"
+                    maxlength="300"
                     class="form-input resize-none"
                     placeholder="Ej. Un perro mestizo de 3 años, sociable"
                   ></textarea>
@@ -197,7 +207,7 @@
               <button
                 type="submit"
                 :disabled="loading"
-                class="w-full rounded-xl bg-[#BA8C71] px-6 py-3 font-bold text-white shadow-sm transition-all duration-300 hover:bg-[#E1A16C] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                class="w-full rounded-xl bg-[#BA8C71] px-6 py-3 font-bold text-[#040404] shadow-sm transition-all duration-300 hover:bg-[#E1A16C] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
                 {{ loading ? 'Guardando...' : 'Guardar Cambios' }}
               </button>
@@ -216,6 +226,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/authStore'
 import { supabase } from '../../services/supabaseClient'
 import { translateDbError } from '../../utils/errorMessages'
+import { validateName, validateText } from '../../utils/validators'
 import DashboardLayout from '../../components/layout/DashboardLayout.vue'
 import PushToggle from '../../components/ui/PushToggle.vue'
 
@@ -284,11 +295,16 @@ onMounted(async () => {
 
 function validate() {
   const e = {}
-  if (!form.city.trim()) e.city = 'Indica tu ciudad.'
+  const nameErr = validateName(fullName.value, 'Tu nombre')
+  if (nameErr) e.fullName = nameErr
+  const cityErr = validateText(form.city, 'La ciudad', 2, 60)
+  if (cityErr) e.city = cityErr
   if (!form.housing_type) e.housing_type = 'Selecciona el tipo de vivienda.'
-  if (form.experience_years == null || form.experience_years < 0 || Number.isNaN(Number(form.experience_years))) {
-    e.experience_years = 'Ingresa un número de años válido.'
+  const years = Number(form.experience_years)
+  if (form.experience_years === '' || form.experience_years == null || !Number.isInteger(years) || years < 0 || years > 80) {
+    e.experience_years = 'Ingresa un número entero de años entre 0 y 80.'
   }
+  if (form.has_kids === 'true' && !form.kids_ages.trim()) e.kids_ages = 'Indica las edades de los niños.'
   errors.value = e
   return Object.keys(e).length === 0
 }
@@ -299,20 +315,29 @@ async function handleSave() {
   if (!validate()) return
   loading.value = true
   try {
+    // El nombre vive en `profiles`; antes el campo era editable pero nunca se guardaba.
+    const { error: nameError } = await supabase
+      .from('profiles')
+      .update({ full_name: fullName.value.trim().replace(/\s+/g, ' ') })
+      .eq('id', userId())
+    if (nameError) throw nameError
+    await authStore.fetchProfile(userId())
+
     const { error } = await supabase
       .from('adopter_profiles')
       .upsert({
         user_id: userId(),
         has_yard: form.has_yard === 'true',
         has_kids: form.has_kids === 'true',
-        kids_ages: form.kids_ages.trim() || null,
+        kids_ages: form.has_kids === 'true' ? form.kids_ages.trim() || null : null,
         has_other_pets: form.has_other_pets === 'true',
-        other_pets_details: form.other_pets_details.trim() || null,
+        other_pets_details: form.has_other_pets === 'true' ? form.other_pets_details.trim() || null : null,
         experience_years: Math.max(0, Number(form.experience_years) || 0),
         city: form.city.trim(),
         housing_type: form.housing_type
       }, { onConflict: 'user_id' })
     if (error) throw error
+    await authStore.loadAdopterProfile()
     successMsg.value = '¡Perfil guardado correctamente!'
   } catch (e) {
     storeError.value = translateDbError(e)

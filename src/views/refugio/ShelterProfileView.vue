@@ -32,7 +32,7 @@
           <input
             id="shelter-cover"
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             class="sr-only"
             @change="onCoverChange"
           />
@@ -76,6 +76,7 @@
                     id="shelter-name"
                     v-model="form.shelter_name"
                     type="text"
+                    maxlength="100"
                     required
                     class="form-input"
                     :class="{ '!border-alert': errors.shelter_name }"
@@ -91,6 +92,7 @@
                   <textarea
                     id="shelter-description"
                     v-model="form.description"
+                    maxlength="1000"
                     rows="3"
                     required
                     class="form-input resize-none"
@@ -109,15 +111,11 @@
                 <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div>
                     <label for="shelter-city" class="form-label">Ciudad *</label>
-                    <input
-                      id="shelter-city"
-                      v-model="form.city"
-                      type="text"
-                      required
-                      class="form-input"
-                      :class="{ '!border-alert': errors.city }"
-                      placeholder="Ej. La Paz"
-                    />
+                    <select id="shelter-city" v-model="form.city" required class="form-input"
+                      :class="{ '!border-alert': errors.city }">
+                      <option value="" disabled>Selecciona la ciudad</option>
+                      <option v-for="c in cityOptions" :key="c" :value="c">{{ c }}</option>
+                    </select>
                     <p v-if="errors.city" class="mt-1 text-xs text-alert">{{ errors.city }}</p>
                   </div>
 
@@ -127,9 +125,13 @@
                       id="shelter-phone"
                       v-model="form.phone"
                       type="tel"
+                      inputmode="tel"
+                      maxlength="20"
                       class="form-input"
+                      :class="{ '!border-alert': errors.phone }"
                       placeholder="Ej. 70000000"
                     />
+                    <p v-if="errors.phone" class="mt-1 text-xs text-alert">{{ errors.phone }}</p>
                   </div>
                 </div>
 
@@ -139,9 +141,12 @@
                     id="shelter-address"
                     v-model="form.address"
                     type="text"
+                    maxlength="150"
                     class="form-input"
+                    :class="{ '!border-alert': errors.address }"
                     placeholder="Ej. Av. Costanera #123"
                   />
+                  <p v-if="errors.address" class="mt-1 text-xs text-alert">{{ errors.address }}</p>
                 </div>
               </div>
             </section>
@@ -172,7 +177,7 @@
               <button
                 type="submit"
                 :disabled="loading"
-                class="w-full rounded-xl bg-[#BA8C71] px-6 py-3 font-bold text-white shadow-sm transition-all duration-300 hover:bg-[#E1A16C] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                class="w-full rounded-xl bg-[#BA8C71] px-6 py-3 font-bold text-[#040404] shadow-sm transition-all duration-300 hover:bg-[#E1A16C] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
                 {{ loading ? (coverFile ? 'Subiendo imagen…' : 'Guardando...') : 'Guardar Cambios' }}
               </button>
@@ -192,6 +197,8 @@ import { useAuthStore } from '../../stores/authStore'
 import { usePetStore } from '../../stores/petStore'
 import { supabase } from '../../services/supabaseClient'
 import { translateDbError } from '../../utils/errorMessages'
+import { validatePhone, validateText, CITIES } from '../../utils/validators'
+import { IMAGE_TYPES } from '../../stores/petStore'
 import DashboardLayout from '../../components/layout/DashboardLayout.vue'
 import PushToggle from '../../components/ui/PushToggle.vue'
 
@@ -211,9 +218,11 @@ const loading = ref(false)
 const storeError = ref('')
 const successMsg = ref('')
 const savedCoverUrl = ref('')
+const originalCoverUrl = ref('')
 const coverFile = ref(null)
 const coverPreview = ref('')
 
+const cityOptions = computed(() => (form.city && !CITIES.includes(form.city) ? [form.city, ...CITIES] : CITIES))
 const currentCover = computed(() => coverPreview.value || savedCoverUrl.value || null)
 const shelterInitial = computed(() => {
   const name = form.shelter_name.trim()
@@ -232,6 +241,7 @@ function applyDefaults(data) {
   form.description = data?.description || ''
   form.phone = data?.phone || meta.phone || ''
   savedCoverUrl.value = data?.cover_image_url || ''
+  originalCoverUrl.value = savedCoverUrl.value
 }
 
 async function loadShelter() {
@@ -257,8 +267,8 @@ function onCoverChange(event) {
   const selected = event.target.files?.[0] || null
   if (!selected) return
 
-  if (!selected.type?.startsWith('image/')) {
-    errors.value = { ...errors.value, cover: 'El archivo debe ser una imagen.' }
+  if (!IMAGE_TYPES.includes(selected.type)) {
+    errors.value = { ...errors.value, cover: 'La imagen debe ser JPG, PNG o WEBP.' }
     event.target.value = ''
     return
   }
@@ -291,7 +301,7 @@ onBeforeUnmount(revokePreview)
 async function uploadCover() {
   if (!coverFile.value) return savedCoverUrl.value
 
-  const fileExt = coverFile.value.name.split('.').pop() || 'jpg'
+  const fileExt = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[coverFile.value.type]
   const storagePath = `${userId()}/cover_${crypto.randomUUID()}.${fileExt}`
   const { error: uploadError } = await supabase.storage
     .from('shelter-images')
@@ -304,10 +314,23 @@ async function uploadCover() {
   return data.publicUrl
 }
 
+// La portada reemplazada o quitada se borra de Storage para no dejar archivos huérfanos.
+async function removeOldCover(newUrl) {
+  const old = originalCoverUrl.value
+  originalCoverUrl.value = newUrl || ''
+  const path = old && old !== newUrl ? old.split('/shelter-images/')[1] : ''
+  if (path) await supabase.storage.from('shelter-images').remove([decodeURIComponent(path)])
+}
+
 function validate() {
   const e = {}
-  if (!form.shelter_name.trim()) e.shelter_name = 'Indica el nombre del refugio.'
-  if (!form.city.trim()) e.city = 'Indica la ciudad.'
+  const nameErr = validateText(form.shelter_name, 'El nombre del refugio')
+  if (nameErr) e.shelter_name = nameErr
+  const cityErr = validateText(form.city, 'La ciudad', 2, 60)
+  if (cityErr) e.city = cityErr
+  if (form.address.trim() && form.address.trim().length < 5) e.address = 'La dirección debe tener al menos 5 caracteres.'
+  const phoneErr = form.phone.trim() ? validatePhone(form.phone) : ''
+  if (phoneErr) e.phone = phoneErr
   // HU-14: la descripción es obligatoria y mínima (>= 20 caracteres).
   if (form.description.trim().length < 20) {
     e.description = 'Describe el refugio con al menos 20 caracteres.'
@@ -337,6 +360,7 @@ async function handleSave() {
       }, { onConflict: 'user_id' })
     if (error) throw error
 
+    await removeOldCover(coverUrl)
     saveCoverUrlState(coverUrl)
     petStore.invalidateShelter()
     successMsg.value = '¡Perfil del refugio guardado correctamente!'

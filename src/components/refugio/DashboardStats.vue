@@ -66,7 +66,7 @@ const s = computed(() => store.dashboard)
 
 const BADGES = {
   pendiente: { label: 'Pendiente', class: 'bg-[#FCD8B8] text-[#040404]' },
-  aprobada: { label: 'Aprobada', class: 'bg-[#BA8C71] text-white' },
+  aprobada: { label: 'Aprobada', class: 'bg-[#BA8C71] text-[#040404]' },
   rechazada: { label: 'Rechazada', class: 'bg-alert-container text-alert' },
   cancelada: { label: 'Cancelada', class: 'bg-[#A3AEB9]/30 text-[#040404]' },
   completada: { label: 'Completada', class: 'bg-[#E1A16C] text-[#040404]' }

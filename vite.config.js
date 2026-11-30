@@ -11,7 +11,7 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.js',
       injectManifest: { globPatterns: ['**/*.{js,css,html,svg,webmanifest}'] },
-      includeAssets: ['favicon.svg', 'pwa-192x192.png', 'pwa-512x512.png', 'ilustracion-login.svg', 'ilustracion-registro.svg', 'ilustracion-refugio.svg'],
+      includeAssets: ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'ilustracion-login.svg', 'ilustracion-registro.svg', 'ilustracion-refugio.svg'],
       devOptions: {
         enabled: false
       },
@@ -19,7 +19,7 @@ export default defineConfig({
         name: 'MatchPet - Adopción Responsable',
         short_name: 'MatchPet',
         description: 'Encuentra a tu compañero ideal y adopta de forma responsable en Bolivia.',
-        theme_color: '#3b0764', 
+        theme_color: '#BA8C71', 
         background_color: '#ffffff',
         display: 'standalone',
         scope: './',

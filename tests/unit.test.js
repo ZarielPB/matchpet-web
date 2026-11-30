@@ -17,7 +17,7 @@ vi.mock('../src/services/supabaseClient', () => {
   }
 })
 
-import { validateConfirm, validateEmail, validatePassword } from '../src/utils/validators'
+import { formatAge, validateConfirm, validateEmail, validateName, validatePassword, validatePhone, validateText } from '../src/utils/validators'
 import { translateAuthError, translateDbError } from '../src/utils/errorMessages'
 import { PET_SELECT, usePetStore } from '../src/stores/petStore'
 import { useNotificationStore } from '../src/stores/notificationStore'
@@ -33,7 +33,35 @@ describe('validadores', () => {
   })
   it('contraseña: mínimo 8 caracteres', () => {
     expect(validatePassword('1234567')).not.toBe('')
-    expect(validatePassword('12345678')).toBe('')
+    expect(validatePassword('abc12345')).toBe('')
+  })
+  it('contraseña: debe combinar letras y números', () => {
+    expect(validatePassword('12345678')).not.toBe('')
+    expect(validatePassword('sololetras')).not.toBe('')
+    expect(validatePassword('Clave-E2E-2026!')).toBe('')
+  })
+  it('contraseña: máximo 72 caracteres', () => {
+    expect(validatePassword('a'.repeat(73))).not.toBe('')
+  })
+  it('nombre: solo letras, 3 a 80 caracteres', () => {
+    for (const ok of ['Ana', 'María Elena Pérez', "O'Brien-Díaz"]) expect(validateName(ok)).toBe('')
+    for (const bad of ['', '  ', 'ab', 'Juan123', '<script>', 'x'.repeat(81)]) expect(validateName(bad)).not.toBe('')
+  })
+  it('teléfono: 7 a 15 dígitos', () => {
+    for (const ok of ['70000000', '+591 70000000', '2-123456']) expect(validatePhone(ok)).toBe('')
+    for (const bad of ['', 'abc', '123456', '1234567890123456', '7000a000']) expect(validatePhone(bad)).not.toBe('')
+  })
+  it('texto libre: respeta mínimo y máximo', () => {
+    expect(validateText('Huellitas', 'El nombre')).toBe('')
+    expect(validateText('  a ', 'El nombre')).not.toBe('')
+    expect(validateText('x'.repeat(101), 'El nombre')).not.toBe('')
+  })
+  it('edad legible: años y meses', () => {
+    expect(formatAge(0, 5)).toBe('5 meses')
+    expect(formatAge(1, 0)).toBe('1 año')
+    expect(formatAge(2, 1)).toBe('2 años y 1 mes')
+    expect(formatAge(null, null)).toBe('Edad no especificada')
+    expect(formatAge(0, 0)).toBe('Menos de 1 mes')
   })
   it('confirmación: coincide y no está vacía', () => {
     expect(validateConfirm('abc12345', 'abc12345')).toBe('')

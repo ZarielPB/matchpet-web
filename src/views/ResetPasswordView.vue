@@ -127,7 +127,7 @@
               </p>
               <router-link
                 to="/login"
-                class="inline-flex items-center justify-center w-full h-12 rounded-xl bg-primary text-white text-[15px] font-semibold shadow-btn-primary hover:bg-primary-hover transition-all duration-200"
+                class="inline-flex items-center justify-center w-full h-12 rounded-xl bg-primary text-[#040404] text-[15px] font-semibold shadow-btn-primary hover:bg-primary-hover transition-all duration-200"
               >
                 Volver al inicio de sesión
               </router-link>
@@ -138,7 +138,7 @@
               <p class="text-xs text-ink-soft flex items-center justify-center gap-1">
                 <span class="material-symbols-outlined text-[12px] text-outline">help_outline</span>
                 <span>¿No recibes el correo?</span>
-                <a href="javascript:void(0)" class="text-[11px] text-primary hover:underline ml-1 font-semibold">Contactar a soporte</a>
+                <a href="mailto:contacto@matchpet.bo?subject=Problemas%20con%20mi%20contrase%C3%B1a" class="text-[11px] text-primary hover:underline ml-1 font-semibold">Contactar a soporte</a>
               </p>
             </div>
           </div>

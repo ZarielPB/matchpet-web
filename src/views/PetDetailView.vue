@@ -165,20 +165,13 @@
               2. Rol refugio -> no puede Adoption (HU-08).
               3. Estado       -> solo 'disponible' admite solicitud.
             -->
-            <div v-if="!authStore.isAuthenticated" class="group relative inline-block w-full">
-              <button
-                type="button"
-                disabled
-                class="w-full py-3 px-4 rounded-lg text-sm font-medium text-white bg-[#A3AEB9] cursor-not-allowed"
-              >
-                🔒 Solicitar Adopción
-              </button>
-              <span
-                class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max max-w-[90%] px-3 py-1.5 bg-[#040404] text-[#FCD8B8] text-xs rounded-md opacity-0 transition group-hover:opacity-100"
-              >
-                Inicia sesión para solicitar
-              </span>
-            </div>
+            <router-link
+              v-if="!authStore.isAuthenticated"
+              :to="{ path: '/login', query: { redirect: route.fullPath } }"
+              class="block w-full text-center py-3 px-4 rounded-lg text-sm font-bold text-[#040404] bg-[#FCD8B8] hover:bg-[#F0C199] transition-colors"
+            >
+              🔒 Inicia sesión para solicitar la adopción
+            </router-link>
 
             <div
               v-else-if="authStore.userRole === 'refugio'"
@@ -283,6 +276,7 @@ import { useAuthStore } from '../stores/authStore'
 import { usePetStore, STATUS_LABEL } from '../stores/petStore'
 import { useApplicationStore, MESSAGE_MIN, MESSAGE_MAX } from '../stores/applicationStore'
 import PhotoCard from '../components/pets/PhotoCard.vue'
+import { formatAge } from '../utils/validators'
 
 const route = useRoute()
 const router = useRouter()
@@ -310,18 +304,7 @@ const sizeLabel = computed(() => {
   return map[pet.value?.size] || pet.value?.size
 })
 
-const ageLabel = computed(() => {
-  const years = Number(pet.value?.age_years)
-  if (Number.isFinite(years) && years >= 0 && pet.value?.age_years != null) {
-    return years < 1 ? 'Menor de 1 año' : `${years} año(s)`
-  }
-  const months = Number(pet.value?.age_months)
-  if (Number.isFinite(months) && months >= 0) {
-    if (months < 12) return `${months} mes(es)`
-    return `${Math.floor(months / 12)} año(s)`
-  }
-  return 'Edad no especificada'
-})
+const ageLabel = computed(() => formatAge(pet.value?.age_years, pet.value?.age_months))
 
 const statusLabel = computed(() => STATUS_LABEL[pet.value?.status] || pet.value?.status)
 
@@ -366,7 +349,7 @@ const isFav = computed(() => petStore.isFavorite(route.params.id))
 
 async function handleToggleFavorite() {
   if (!authStore.isAuthenticated) {
-    router.push('/login')
+    router.push({ path: '/login', query: { redirect: route.fullPath } })
     return
   }
   favBusy.value = true

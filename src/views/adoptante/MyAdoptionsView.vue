@@ -14,7 +14,7 @@
       <div v-else-if="!store.adoptions.length" class="rounded-2xl border border-[#A3AEB9]/20 bg-white py-16 text-center shadow-sm">
         <span class="material-symbols-outlined text-[64px] text-ink-soft" style="font-variation-settings: 'FILL' 1" aria-hidden="true">volunteer_activism</span>
         <p class="mt-3 font-medium text-[#040404]">Aún no tienes mascotas adoptadas.</p>
-        <router-link to="/catalogo" class="mt-5 inline-block rounded-xl bg-[#BA8C71] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#E1A16C]">Explorar catálogo</router-link>
+        <router-link to="/catalogo" class="mt-5 inline-block rounded-xl bg-[#BA8C71] px-6 py-2.5 text-sm font-bold text-[#040404] shadow-sm transition hover:bg-[#E1A16C]">Explorar catálogo</router-link>
       </div>
 
       <ul v-else class="space-y-6">
@@ -32,9 +32,9 @@
               <p class="text-sm text-ink-soft">{{ a.pets?.shelters?.shelter_name || 'Refugio' }}<span v-if="a.pets?.shelters?.city"> · {{ a.pets.shelters.city }}</span></p>
               <p class="mt-0.5 text-xs text-ink-soft">Adoptada el {{ formatDate(delivery(a)?.delivered_at || a.resolved_at) }}</p>
             </div>
-            <button type="button" class="hidden h-fit min-h-[44px] shrink-0 rounded-xl bg-[#BA8C71] px-4 text-sm font-bold text-white transition hover:bg-[#E1A16C] sm:block" @click="toReport = a">Reportar problema</button>
+            <button type="button" class="hidden h-fit min-h-[44px] shrink-0 rounded-xl bg-[#BA8C71] px-4 text-sm font-bold text-[#040404] transition hover:bg-[#E1A16C] sm:block" @click="toReport = a">Reportar problema</button>
           </div>
-          <button type="button" class="mt-3 min-h-[44px] w-full rounded-xl bg-[#BA8C71] px-4 text-sm font-bold text-white transition hover:bg-[#E1A16C] sm:hidden" @click="toReport = a">Reportar problema</button>
+          <button type="button" class="mt-3 min-h-[44px] w-full rounded-xl bg-[#BA8C71] px-4 text-sm font-bold text-[#040404] transition hover:bg-[#E1A16C] sm:hidden" @click="toReport = a">Reportar problema</button>
 
           <h3 class="mt-5 font-display text-sm font-bold uppercase tracking-wide text-[#040404]">Seguimiento del refugio</h3>
           <div class="mt-3"><FollowUpTimeline :notes="a.follow_up_notes || []" /></div>
@@ -77,7 +77,7 @@ const flash = ref('')
 // Mismos colores que los demás estados del proyecto.
 const BADGES = {
   pendiente: { label: 'Pendiente', class: 'bg-[#FCD8B8] text-[#040404]' },
-  respondido: { label: 'Respondido', class: 'bg-[#BA8C71] text-white' },
+  respondido: { label: 'Respondido', class: 'bg-[#BA8C71] text-[#040404]' },
   cerrado: { label: 'Cerrado', class: 'bg-[#A3AEB9]/30 text-[#040404]' }
 }
 const badge = (status) => BADGES[status] || BADGES.pendiente

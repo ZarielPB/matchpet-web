@@ -56,7 +56,7 @@
       </p>
       <router-link
         to="/catalogo"
-        class="mx-auto mt-6 inline-flex items-center gap-2 rounded-xl bg-[#BA8C71] px-6 py-3 text-sm font-bold text-white shadow-sm transition-all duration-300 hover:bg-[#E1A16C]"
+        class="mx-auto mt-6 inline-flex items-center gap-2 rounded-xl bg-[#BA8C71] px-6 py-3 text-sm font-bold text-[#040404] shadow-sm transition-all duration-300 hover:bg-[#E1A16C]"
       >
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
         Ir al Catálogo

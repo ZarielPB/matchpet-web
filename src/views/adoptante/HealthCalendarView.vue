@@ -14,7 +14,7 @@
       <div v-else-if="!store.adoptions.length" class="rounded-2xl border border-[#A3AEB9]/20 bg-white py-16 text-center shadow-sm">
         <span class="material-symbols-outlined text-[64px] text-ink-soft" style="font-variation-settings: 'FILL' 1" aria-hidden="true">vaccines</span>
         <p class="mt-3 font-medium text-[#040404]">Aún no tienes mascotas adoptadas con calendario de salud.</p>
-        <router-link to="/catalogo" class="mt-5 inline-block rounded-xl bg-[#BA8C71] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#E1A16C]">Explorar catálogo</router-link>
+        <router-link to="/catalogo" class="mt-5 inline-block rounded-xl bg-[#BA8C71] px-6 py-2.5 text-sm font-bold text-[#040404] shadow-sm transition hover:bg-[#E1A16C]">Explorar catálogo</router-link>
       </div>
 
       <ul v-else class="space-y-6">
@@ -33,7 +33,7 @@
                 <button
                   v-if="status !== 'completada'"
                   type="button"
-                  class="min-h-[44px] rounded-xl bg-[#BA8C71] px-3 text-sm font-bold text-white transition hover:bg-[#E1A16C] sm:min-h-0 sm:py-1.5"
+                  class="min-h-[44px] rounded-xl bg-[#BA8C71] px-3 text-sm font-bold text-[#040404] transition hover:bg-[#E1A16C] sm:min-h-0 sm:py-1.5"
                   @click="toComplete = { record, petName: a.pets?.name }"
                 >Marcar como completada</button>
               </template>

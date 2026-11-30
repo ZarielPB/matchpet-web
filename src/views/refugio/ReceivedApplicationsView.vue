@@ -14,7 +14,7 @@
           :key="f.value"
           type="button"
           class="min-h-[44px] rounded-full px-4 py-1.5 text-sm font-semibold transition sm:min-h-0"
-          :class="store.filter === f.value ? 'bg-[#BA8C71] text-white' : 'border border-[#A3AEB9]/30 bg-white text-[#040404] hover:bg-[#FCD8B8]/40'"
+          :class="store.filter === f.value ? 'bg-[#BA8C71] text-[#040404]' : 'border border-[#A3AEB9]/30 bg-white text-[#040404] hover:bg-[#FCD8B8]/40'"
           :aria-pressed="store.filter === f.value"
           @click="store.setFilter(f.value)"
         >
@@ -57,7 +57,7 @@
             <div class="mt-3 flex flex-wrap gap-2">
               <button type="button" class="min-h-[44px] rounded-xl border border-[#A3AEB9]/40 bg-white px-4 text-sm font-semibold text-[#040404] transition hover:bg-[#FCD8B8]/40 sm:min-h-0 sm:py-1.5" @click="selectedId = a.id">Ver detalle</button>
               <template v-if="a.status === 'pendiente'">
-                <button type="button" class="min-h-[44px] rounded-xl bg-[#BA8C71] px-4 text-sm font-bold text-white transition hover:bg-[#E1A16C] sm:min-h-0 sm:py-1.5" @click="toApprove = a">Aprobar</button>
+                <button type="button" class="min-h-[44px] rounded-xl bg-[#BA8C71] px-4 text-sm font-bold text-[#040404] transition hover:bg-[#E1A16C] sm:min-h-0 sm:py-1.5" @click="toApprove = a">Aprobar</button>
                 <button type="button" class="min-h-[44px] rounded-xl px-4 text-sm font-semibold text-alert transition hover:bg-alert-container sm:min-h-0 sm:py-1.5" @click="toReject = a">Rechazar</button>
               </template>
               <router-link v-else-if="a.status === 'completada'" :to="`/refugio/expediente/${a.id}`" class="flex min-h-[44px] items-center rounded-xl bg-[#E1A16C] px-4 text-sm font-bold text-[#040404] transition hover:bg-[#BA8C71] hover:text-white sm:min-h-0 sm:py-1.5">Ver expediente</router-link>
@@ -155,7 +155,7 @@ const FILTERS = [
 // Mismos colores que "Mis solicitudes" del adoptante.
 const BADGES = {
   pendiente: { label: 'Pendiente', class: 'bg-[#FCD8B8] text-[#040404]' },
-  aprobada: { label: 'Aprobada', class: 'bg-[#BA8C71] text-white' },
+  aprobada: { label: 'Aprobada', class: 'bg-[#BA8C71] text-[#040404]' },
   rechazada: { label: 'Rechazada', class: 'bg-alert-container text-alert' },
   cancelada: { label: 'Cancelada', class: 'bg-[#A3AEB9]/30 text-[#040404]' },
   completada: { label: 'Completada', class: 'bg-[#E1A16C] text-[#040404]' }

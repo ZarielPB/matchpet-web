@@ -15,17 +15,20 @@ cleanupOutdatedCaches()
 // La app es una SPA: toda navegación devuelve index.html (también sin conexión).
 registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/__/] }))
 
-// HU-55 CA#1: catálogo y detalle de mascotas (GET a Supabase) con "sirve lo guardado y actualiza".
+// HU-55 CA#1: catálogo y detalle de mascotas (GET a Supabase) con red primero y caché de respaldo.
 // Solo datos del catálogo; nada de solicitudes, perfiles ni avisos del usuario.
 // La paginación de PostgREST responde 206 (Range), que Cache API no acepta: se guarda como 200 y la clave incluye el rango.
 const CATALOG_CACHE = 'matchpet-catalogo'
 const CATALOG_MAX_ENTRIES = 150
 const catalogKey = (request) => new Request(`${request.url}${request.url.includes('?') ? '&' : '?'}__range=${request.headers.get('range') || ''}`)
 
-async function catalogHandler({ request, event }) {
+// Red primero: con conexión siempre se ve el dato vigente (si no, tras editar o cambiar el estado de una
+// mascota se veía la versión anterior). Sin conexión, o si la red tarda más de NETWORK_WAIT_MS, se sirve lo guardado.
+const NETWORK_WAIT_MS = 4000
+
+async function catalogHandler({ request }) {
   const cache = await caches.open(CATALOG_CACHE)
   const key = catalogKey(request)
-  const cached = await cache.match(key, { ignoreVary: true })
   const network = fetch(request).then(async (res) => {
     if (res.ok) {
       await cache.put(key, new Response(await res.clone().blob(), { status: 200, headers: res.headers }))
@@ -34,11 +37,10 @@ async function catalogHandler({ request, event }) {
     }
     return res
   })
-  if (cached) {
-    event.waitUntil(network.catch(() => {})) // actualiza en segundo plano; sin red se queda lo guardado
-    return cached
-  }
-  return network
+  const cached = await cache.match(key, { ignoreVary: true })
+  if (!cached) return network
+  const slow = new Promise((resolve) => setTimeout(() => resolve(cached), NETWORK_WAIT_MS))
+  return Promise.race([network.catch(() => cached), slow])
 }
 
 registerRoute(

@@ -25,6 +25,7 @@ const ALLOWED_STATUS = Object.values(PET_STATUS)
 // Límites de imagen (HU-14 CA#3 y HU-17 CA#2: 2 MB por imagen).
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024
 export const MAX_IMAGES_PER_PET = 8
+export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 // Selector base: mascota + ficha del refugio (HU-14/15) + galería (HU-17/27).
 export const PET_SELECT = '*, shelters(shelter_name, city, address, phone, cover_image_url), pet_images(id, image_url, storage_path, is_primary)'
@@ -148,7 +149,10 @@ export const usePetStore = defineStore('pets', () => {
   // -------------------------------------------------------------------------
   // HU-23 / HU-24 / HU-25: catálogo público con filtros, búsqueda y paginación.
   // -------------------------------------------------------------------------
+  let fetchSeq = 0
   async function fetchPets(filters = {}) {
+    // Si el usuario cambia filtros/búsqueda rápido, solo vale la última respuesta.
+    const seq = ++fetchSeq
     loading.value = true
     error.value = ''
     try {
@@ -186,18 +190,20 @@ export const usePetStore = defineStore('pets', () => {
       }
 
       const { data, error: queryError, count } = await query
+      if (seq !== fetchSeq) return { success: true, stale: true, data: catalogPets.value, count: total.value }
       if (queryError) throw queryError
       catalogPets.value = data || []
       total.value = count ?? catalogPets.value.length
       return { success: true, data: catalogPets.value, count: total.value }
     } catch (e) {
+      if (seq !== fetchSeq) return { success: false, stale: true, error: '' }
       logDbError('fetchPets', e)
       catalogPets.value = []
       total.value = 0
       error.value = toUserError(e)
       return { success: false, error: error.value }
     } finally {
-      loading.value = false
+      if (seq === fetchSeq) loading.value = false
     }
   }
 
@@ -243,8 +249,8 @@ export const usePetStore = defineStore('pets', () => {
   }
 
   function validateImageFile(file) {
-    if (!file.type?.startsWith('image/')) {
-      throw formError('El archivo debe ser una imagen (JPG, PNG o WEBP).')
+    if (!IMAGE_TYPES.includes(file.type)) {
+      throw formError('El archivo debe ser una imagen JPG, PNG o WEBP.')
     }
     if (file.size > MAX_IMAGE_BYTES) {
       throw formError('La imagen no debe superar los 2 MB.')
@@ -632,25 +638,33 @@ export const usePetStore = defineStore('pets', () => {
     loading.value = true
     error.value = ''
     try {
+      // Borrar la mascota arrastra (CASCADE) sus solicitudes y entregas: con una
+      // adopción aprobada o completada se perdería el historial de adopción.
+      const { count: adopted, error: guardError } = await supabase
+        .from('adoption_applications')
+        .select('id', { count: 'exact', head: true })
+        .eq('pet_id', id)
+        .in('status', ['aprobada', 'completada'])
+      if (guardError) throw guardError
+      if (adopted > 0) {
+        throw formError('No se puede eliminar una mascota con una adopción aprobada o completada. Cambia su estado en su lugar.')
+      }
+
       const { data: images, error: readError } = await supabase
         .from('pet_images')
         .select('storage_path')
         .eq('pet_id', id)
       if (readError) throw readError
 
-      const { error: imgDelError } = await supabase
-        .from('pet_images')
-        .delete()
-        .eq('pet_id', id)
-      if (imgDelError) throw imgDelError
-
-      await removeStorageObjects((images || []).map((i) => i.storage_path))
-
+      // Primero la mascota: si falla, las imágenes siguen intactas. Las filas de
+      // pet_images se van en cascada.
       const { error: delError } = await supabase
         .from('pets')
         .delete()
         .eq('id', id)
       if (delError) throw delError
+
+      await removeStorageObjects((images || []).map((i) => i.storage_path))
 
       myPets.value = myPets.value.filter((p) => p.id !== id)
       catalogPets.value = catalogPets.value.filter((p) => p.id !== id)
@@ -816,7 +830,7 @@ export const usePetStore = defineStore('pets', () => {
       shelterError.value = ''
       return null
     }
-    if (myShelter.value && !force) return myShelter.value
+    if (myShelter.value && !force && myShelter.value.user_id === user.id) return myShelter.value
     if (shelterPromise) return shelterPromise
 
     shelterPromise = (async () => {

@@ -20,7 +20,7 @@
       <span class="material-symbols-outlined text-[64px] text-ink-soft" style="font-variation-settings: 'FILL' 1" aria-hidden="true">pets</span>
       <p class="mt-3 font-medium text-[#040404]">Por ahora no hay mascotas compatibles con tu perfil.</p>
       <p class="mt-1 text-sm text-ink-soft">Prueba ajustando tu cuestionario o vuelve más tarde.</p>
-      <router-link to="/catalogo" class="mt-5 inline-block rounded-xl bg-[#BA8C71] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#E1A16C]">
+      <router-link to="/catalogo" class="mt-5 inline-block rounded-xl bg-[#BA8C71] px-6 py-2.5 text-sm font-bold text-[#040404] shadow-sm transition hover:bg-[#E1A16C]">
         Explorar catálogo
       </router-link>
     </div>
@@ -69,7 +69,7 @@ const items = ref([])
 
 // Umbrales de docs/DECISIONES_ALGORITMO_MATCHING.md §5.1 (solo presentación).
 function tier(score) {
-  if (score >= 80) return { label: '¡Gran match!', badge: 'bg-[#BA8C71] text-white', color: '#BA8C71' }
+  if (score >= 80) return { label: '¡Gran match!', badge: 'bg-[#BA8C71] text-[#040404]', color: '#BA8C71' }
   if (score >= 60) return { label: 'Muy compatible', badge: 'bg-[#E1A16C] text-[#040404]', color: '#E1A16C' }
   if (score >= 30) return { label: 'Podría funcionar', badge: 'bg-[#FCD8B8] text-[#040404]', color: '#F0C199' }
   return { label: 'Compatible con reservas', badge: 'bg-[#A3AEB9]/30 text-[#040404]', color: '#A3AEB9' }

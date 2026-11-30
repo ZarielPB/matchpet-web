@@ -49,6 +49,7 @@ test.describe('autenticación y permisos', () => {
     await pass.nth(0).fill('Clave-Segura-1')
     await pass.nth(1).fill('Clave-Distinta-2')
     await page.locator('input[type=text]').first().fill('Prueba Validación')
+    await page.locator('#celular').fill('71234567')
     await page.locator('input[type=checkbox]').first().check().catch(() => {})
     await page.locator('form button[type=submit]').click()
     await expect(page.getByText(/no coinciden/i).first()).toBeVisible()

@@ -43,7 +43,7 @@ const kind = (value) => HEALTH_KINDS.find((k) => k.value === value) || HEALTH_KI
 const BADGES = {
   completada: { label: 'Completada', class: 'bg-[#E1A16C] text-[#040404]' },
   vencida: { label: 'Vencida', class: 'bg-alert-container text-alert' },
-  proxima: { label: 'Próxima', class: 'bg-[#BA8C71] text-white' },
+  proxima: { label: 'Próxima', class: 'bg-[#BA8C71] text-[#040404]' },
   pendiente: { label: 'Pendiente', class: 'bg-[#FCD8B8] text-[#040404]' }
 }
 
