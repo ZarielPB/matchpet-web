@@ -72,7 +72,7 @@
               <div class="space-y-5">
                 <div>
                   <label for="shelter-name" class="form-label">Nombre del refugio *</label>
-                  <input
+                  <input v-input-filter="'text'"
                     id="shelter-name"
                     v-model="form.shelter_name"
                     type="text"
@@ -89,7 +89,7 @@
                   <label for="shelter-description" class="form-label">
                     Descripción <span class="text-[#8F6349]">*</span>
                   </label>
-                  <textarea
+                  <textarea v-input-filter="'free'"
                     id="shelter-description"
                     v-model="form.description"
                     maxlength="1000"
@@ -127,10 +127,10 @@
                       v-input-filter="'phone'"
                       type="tel"
                       inputmode="tel"
-                      maxlength="13"
+                      maxlength="8"
                       class="form-input"
                       :class="{ '!border-alert': errors.phone }"
-                      placeholder="Ej. 70000000 o +59170000000"
+                      placeholder="Ej. 70000000"
                     />
                     <p v-if="errors.phone" class="mt-1 text-xs text-alert">{{ errors.phone }}</p>
                   </div>
@@ -138,7 +138,7 @@
 
                 <div>
                   <label for="shelter-address" class="form-label">Dirección</label>
-                  <input
+                  <input v-input-filter="'text'"
                     id="shelter-address"
                     v-model="form.address"
                     type="text"
@@ -198,7 +198,7 @@ import { useAuthStore } from '../../stores/authStore'
 import { usePetStore } from '../../stores/petStore'
 import { supabase } from '../../services/supabaseClient'
 import { translateDbError } from '../../utils/errorMessages'
-import { validatePhone, validateText, CITIES } from '../../utils/validators'
+import { validatePhone, validateText, validateFree, CITIES } from '../../utils/validators'
 import { IMAGE_TYPES } from '../../stores/petStore'
 import DashboardLayout from '../../components/layout/DashboardLayout.vue'
 import PushToggle from '../../components/ui/PushToggle.vue'
@@ -335,6 +335,8 @@ function validate() {
   // HU-14: la descripción es obligatoria y mínima (>= 20 caracteres).
   if (form.description.trim().length < 20) {
     e.description = 'Describe el refugio con al menos 20 caracteres.'
+  } else if (validateFree(form.description, 'La descripción', 20, 1000)) {
+    e.description = validateFree(form.description, 'La descripción', 20, 1000)
   }
   errors.value = e
   return Object.keys(e).length === 0

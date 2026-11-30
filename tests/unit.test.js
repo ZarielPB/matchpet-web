@@ -17,7 +17,7 @@ vi.mock('../src/services/supabaseClient', () => {
   }
 })
 
-import { formatAge, validateConfirm, validateEmail, validateName, validatePassword, validatePhone, validateText } from '../src/utils/validators'
+import { formatAge, validateConfirm, validateEmail, validateFree, validateName, validatePassword, validatePhone, validateText } from '../src/utils/validators'
 import { translateAuthError, translateDbError } from '../src/utils/errorMessages'
 import { PET_SELECT, usePetStore } from '../src/stores/petStore'
 import { useNotificationStore } from '../src/stores/notificationStore'
@@ -61,9 +61,23 @@ describe('validadores', () => {
     for (const ok of ['Ana', 'María Elena Pérez', "O'Brien-Díaz"]) expect(validateName(ok)).toBe('')
     for (const bad of ['', '  ', 'ab', 'Juan123', '<script>', 'x'.repeat(81)]) expect(validateName(bad)).not.toBe('')
   })
-  it('teléfono: formato de Bolivia (celular 6/7 + 7 dígitos, fijo de 7 dígitos, +591 opcional)', () => {
-    for (const ok of ['70000000', '+591 70000000', '591-60000000', '2123456', '4 234567']) expect(validatePhone(ok)).toBe('')
-    for (const bad of ['', 'abc', '123456', '12345678', '800000000', '7000000000000', '7000a000', '+54 91123456789']) expect(validatePhone(bad)).not.toBe('')
+  it('teléfono: solo el número de Bolivia, sin +591 ni espacios', () => {
+    for (const ok of ['70000000', '60000000', '2123456', '4234567']) expect(validatePhone(ok)).toBe('')
+    for (const bad of ['', 'abc', '123456', '12345678', '800000000', '7000000000000', '7000a000', '+59170000000', '591 70000000', '7000 0000']) expect(validatePhone(bad)).not.toBe('')
+  })
+  it('correo: máximo 100 caracteres y solo caracteres válidos', () => {
+    expect(validateEmail(`${'a'.repeat(95)}@b.com`)).toMatch(/100/)
+    expect(validateEmail('ana!@gmail.com')).toMatch(/solo puede tener/)
+  })
+  it('texto de una línea: rechaza símbolos como ! ? < > y respeta el límite', () => {
+    expect(validateText('Av. 6 de Agosto #123, Zona Sur', 'La dirección', 5, 150)).toBe('')
+    for (const bad of ['Refugio <b>', 'Hola!', '¿Dónde?', 'a@b']) expect(validateText(bad, 'El nombre')).toMatch(/no permitidos/)
+    expect(validateText('x'.repeat(151), 'La dirección', 5, 150)).toMatch(/150/)
+  })
+  it('texto libre: permite puntuación normal pero no símbolos de código', () => {
+    expect(validateFree('¡Hola! ¿Cómo estás? Quiero adoptar (por favor).', 'El mensaje', 10, 500)).toBe('')
+    for (const bad of ['<script>alert(1)</script>', 'a {b} c', 'precio $5']) expect(validateFree(bad, 'El mensaje')).toMatch(/no permitidos/)
+    expect(validateFree('x'.repeat(501), 'El mensaje', 0, 500)).toMatch(/500/)
   })
   it('texto libre: respeta mínimo y máximo', () => {
     expect(validateText('Huellitas', 'El nombre')).toBe('')

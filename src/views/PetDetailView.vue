@@ -1,12 +1,13 @@
 <template>
-  <div class="min-h-screen bg-[#FCD8B8]/10">
-    <div class="max-w-5xl mx-auto px-4 py-8">
+  <component :is="shell" :role="shellRole">
+    <div class="mx-auto w-full max-w-6xl">
       <button
         type="button"
-        class="text-sm text-ink-soft hover:text-[#040404] flex items-center gap-1 mb-4 transition-colors"
-        @click="router.back()"
+        class="mb-5 inline-flex items-center gap-1 rounded-lg text-sm font-semibold text-ink-soft transition-colors hover:text-[#040404]"
+        @click="goBack"
       >
-        ← Volver
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        Volver
       </button>
 
       <!-- Carga -->
@@ -43,7 +44,7 @@
       <!-- Detalle -->
       <div v-else class="grid lg:grid-cols-2 gap-8">
         <!-- Galería -->
-        <div v-reveal>
+        <div v-reveal class="lg:sticky lg:top-6 lg:self-start">
           <PhotoCard
             v-if="activeImage"
             size="large"
@@ -83,28 +84,28 @@
               {{ activeIndex + 1 }} / {{ images.length }}
             </p>
           </div>
-          <p v-else class="text-xs text-ink-soft mt-3 text-center lg:text-left">
-            Galería ({{ images.length }} imagen(es)).
-          </p>
         </div>
 
         <!-- Información -->
-        <div v-reveal="80" class="bg-white p-6 rounded-2xl shadow-sm border border-[#A3AEB9]/20">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <h1 class="text-2xl sm:text-3xl font-black text-[#040404] font-display">{{ pet.name }}</h1>
-              <p class="text-ink-soft mt-1">
-                {{ speciesLabel }} · {{ sizeLabel }} · {{ ageLabel }}
-              </p>
-            </div>
-            <div class="flex items-center gap-2">
+        <div v-reveal="80" class="space-y-5">
+          <div class="rounded-3xl border border-[#A3AEB9]/20 bg-white p-6 shadow-sm sm:p-8">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <span :class="statusBadgeClass" class="inline-block rounded-full px-3 py-1 text-xs font-bold">{{ statusLabel }}</span>
+                <h1 class="mt-3 break-words font-display text-3xl font-black text-[#040404] sm:text-4xl">{{ pet.name }}</h1>
+                <p v-if="pet.breed" class="mt-1 text-base font-semibold text-[#8F6349]">{{ pet.breed }}</p>
+                <p v-if="pet.shelters" class="mt-1 flex items-center gap-1 text-sm text-ink-soft">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">location_on</span>
+                  {{ pet.shelters.shelter_name || 'Refugio' }} · {{ pet.shelters.city }}
+                </p>
+              </div>
               <button
                 v-if="authStore.userRole !== 'refugio'"
                 type="button"
                 :aria-label="isFav ? 'Quitar de favoritos' : 'Agregar a favoritos'"
                 :title="isFav ? 'Quitar de favoritos' : 'Agregar a favoritos'"
                 :disabled="favBusy"
-                class="flex h-10 w-10 items-center justify-center rounded-full border border-[#A3AEB9]/30 bg-white shadow-sm transition hover:scale-110 disabled:opacity-60"
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#A3AEB9]/30 bg-white shadow-sm transition hover:scale-110 disabled:opacity-60"
                 @click="handleToggleFavorite"
               >
                 <svg
@@ -118,48 +119,65 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                 </svg>
               </button>
-              <span
-                :class="statusBadgeClass"
-                class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap"
-              >
-                {{ statusLabel }}
+            </div>
+
+            <!-- Datos rápidos -->
+            <dl class="mt-6 grid grid-cols-3 gap-3">
+              <div v-for="fact in facts" :key="fact.label" class="rounded-2xl bg-[#FCD8B8]/30 px-3 py-3 text-center">
+                <span class="material-symbols-outlined text-[24px] text-[#8F6349]" style="font-variation-settings: 'FILL' 1" aria-hidden="true">{{ fact.icon }}</span>
+                <dt class="mt-1 text-[11px] font-semibold uppercase tracking-wide text-ink-soft">{{ fact.label }}</dt>
+                <dd class="text-sm font-bold text-[#040404]">{{ fact.value }}</dd>
+              </div>
+            </dl>
+
+            <div class="mt-6 space-y-5">
+              <section>
+                <h2 class="flex items-center gap-2 font-display text-base font-bold text-[#040404]">
+                  <span class="material-symbols-outlined text-[20px] text-[#8F6349]" aria-hidden="true">favorite</span>
+                  Sobre {{ pet.name }}
+                </h2>
+                <p class="mt-2 break-words text-sm leading-relaxed text-[#040404]">{{ pet.description }}</p>
+              </section>
+
+              <section v-if="pet.temperament">
+                <h2 class="flex items-center gap-2 font-display text-base font-bold text-[#040404]">
+                  <span class="material-symbols-outlined text-[20px] text-[#8F6349]" aria-hidden="true">mood</span>
+                  Temperamento
+                </h2>
+                <p class="mt-2 break-words text-sm text-[#040404]">{{ pet.temperament }}</p>
+              </section>
+
+              <section>
+                <h2 class="flex items-center gap-2 font-display text-base font-bold text-[#040404]">
+                  <span class="material-symbols-outlined text-[20px] text-[#8F6349]" aria-hidden="true">health_and_safety</span>
+                  Estado de salud
+                </h2>
+                <p class="mt-2 break-words text-sm text-[#040404]">{{ pet.health_status }}</p>
+              </section>
+            </div>
+          </div>
+
+          <!-- Refugio -->
+          <div v-if="pet.shelters" class="overflow-hidden rounded-3xl border border-[#A3AEB9]/20 bg-white shadow-sm">
+            <img v-if="pet.shelters.cover_image_url" :src="pet.shelters.cover_image_url" :alt="`Portada de ${pet.shelters.shelter_name || 'el refugio'}`" class="h-28 w-full object-cover" loading="lazy" />
+            <div class="flex items-start gap-4 p-5">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#BA8C71] text-[#040404]">
+                <span class="material-symbols-outlined text-[26px]" style="font-variation-settings: 'FILL' 1" aria-hidden="true">home_work</span>
               </span>
+              <div class="min-w-0 text-sm">
+                <h2 class="text-xs font-semibold uppercase text-ink-soft">Refugio</h2>
+                <p class="break-words font-display text-lg font-bold text-[#040404]">{{ pet.shelters.shelter_name || 'Refugio' }}</p>
+                <p class="text-ink-soft">{{ pet.shelters.city }}<template v-if="pet.shelters.address"> · {{ pet.shelters.address }}</template></p>
+                <p v-if="pet.shelters.phone" class="mt-1 flex items-center gap-1 text-ink-soft">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">call</span>{{ pet.shelters.phone }}
+                </p>
+              </div>
             </div>
           </div>
 
-          <div class="mt-5 space-y-4">
-            <div v-if="pet.breed">
-              <h2 class="text-xs font-semibold text-ink-soft uppercase">Raza</h2>
-              <p class="text-sm text-[#040404]">{{ pet.breed }}</p>
-            </div>
-
-            <div>
-              <h2 class="text-xs font-semibold text-ink-soft uppercase">Estado de salud</h2>
-              <p class="text-sm text-[#040404]">{{ pet.health_status }}</p>
-            </div>
-
-            <div v-if="pet.temperament">
-              <h2 class="text-xs font-semibold text-ink-soft uppercase">Temperamento</h2>
-              <p class="text-sm text-[#040404]">{{ pet.temperament }}</p>
-            </div>
-
-            <div>
-              <h2 class="text-xs font-semibold text-ink-soft uppercase">Descripción</h2>
-              <p class="text-sm text-[#040404] leading-relaxed">{{ pet.description }}</p>
-            </div>
-
-            <!-- Refugio -->
-            <div v-if="pet.shelters" class="pt-3 border-t border-[#A3AEB9]/20">
-              <h2 class="text-xs font-semibold text-ink-soft uppercase mb-1">Refugio</h2>
-              <p class="text-sm font-medium text-[#040404]">{{ pet.shelters.shelter_name || 'Refugio' }}</p>
-              <p class="text-sm text-ink-soft">{{ pet.shelters.city }}</p>
-              <p v-if="pet.shelters.address" class="text-sm text-ink-soft">{{ pet.shelters.address }}</p>
-              <p v-if="pet.shelters.phone" class="text-sm text-ink-soft">Tel. {{ pet.shelters.phone }}</p>
-            </div>
-          </div>
-
+          <div class="rounded-3xl border border-[#A3AEB9]/20 bg-white p-5 shadow-sm sm:p-6">
           <!-- Botón solicitar adopción -->
-          <div class="mt-6">
+          <div>
             <div v-if="infoMsg" class="mb-3 px-4 py-3 bg-[#FCD8B8]/40 border border-[#E1A16C]/40 text-[#040404] text-sm rounded-lg">
               {{ infoMsg }}
             </div>
@@ -253,6 +271,7 @@
             </button>
           </div>
         </div>
+        </div>
       </div>
     </div>
 
@@ -262,7 +281,7 @@
         <form class="mp-modal-panel bg-white rounded-2xl border border-[#A3AEB9]/20 shadow-xl max-w-md w-full p-6" @submit.prevent="submitRequest">
           <h2 class="font-display text-lg font-black text-[#040404]">Solicitar adopción de {{ pet?.name }}</h2>
           <label for="adoption-message" class="mp-label mt-4">Mensaje para el refugio *</label>
-          <textarea
+          <textarea v-input-filter="'free'"
             id="adoption-message"
             v-model="requestMessage"
             rows="5"
@@ -283,7 +302,7 @@
         </form>
       </div>
     </Transition>
-  </div>
+  </component>
 </template>
 
 <script setup>
@@ -294,6 +313,8 @@ import { usePetStore, STATUS_LABEL } from '../stores/petStore'
 import { useCompatibilityStore } from '../stores/compatibilityStore'
 import { useApplicationStore, MESSAGE_MIN, MESSAGE_MAX } from '../stores/applicationStore'
 import PhotoCard from '../components/pets/PhotoCard.vue'
+import DashboardLayout from '../components/layout/DashboardLayout.vue'
+import PublicShell from '../components/layout/PublicShell.vue'
 import { formatAge } from '../utils/validators'
 
 const route = useRoute()
@@ -307,6 +328,10 @@ const quizDone = ref(null) // null = aún sin consultar
 const activeIndex = ref(0)
 const infoMsg = ref('')
 const mainTilt = ref(-1)
+
+// Sidebar del rol si hay sesión; navbar de la portada si es invitado.
+const shell = computed(() => (authStore.isAuthenticated ? DashboardLayout : PublicShell))
+const shellRole = computed(() => (authStore.isAuthenticated ? authStore.userRole : 'adoptante'))
 
 const pet = computed(() => petStore.pet)
 
@@ -324,6 +349,12 @@ const sizeLabel = computed(() => {
   return map[pet.value?.size] || pet.value?.size
 })
 
+const facts = computed(() => [
+  { icon: 'pets', label: 'Especie', value: speciesLabel.value },
+  { icon: 'straighten', label: 'Tamaño', value: sizeLabel.value },
+  { icon: 'cake', label: 'Edad', value: ageLabel.value }
+])
+
 const ageLabel = computed(() => formatAge(pet.value?.age_years, pet.value?.age_months))
 
 const statusLabel = computed(() => STATUS_LABEL[pet.value?.status] || pet.value?.status)
@@ -336,6 +367,11 @@ const statusBadgeClass = computed(() => {
   }
   return map[pet.value?.status] || 'bg-[#A3AEB9]/30 text-[#040404]'
 })
+
+function goBack() {
+  if (window.history.state?.back) return router.back()
+  router.push('/catalogo')
+}
 
 function thumbTilt(index) {
   return index % 2 === 0 ? -3 : 3

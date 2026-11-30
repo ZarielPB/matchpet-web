@@ -20,7 +20,7 @@
         </div>
 
         <label for="reject-reason" class="mp-label mt-4">Motivo del rechazo *</label>
-        <textarea
+        <textarea v-input-filter="'free'"
           id="reject-reason"
           v-model="reason"
           rows="4"

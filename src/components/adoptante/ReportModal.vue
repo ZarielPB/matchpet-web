@@ -13,7 +13,7 @@
         </select>
 
         <label for="report-desc" class="mp-label mt-4">Descripción detallada *</label>
-        <textarea
+        <textarea v-input-filter="'free'"
           id="report-desc"
           v-model="description"
           rows="4"

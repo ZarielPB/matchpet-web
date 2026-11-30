@@ -8,7 +8,7 @@
         </p>
 
         <label for="approve-comments" class="mp-label mt-4">Condiciones o comentarios (recomendado)</label>
-        <textarea
+        <textarea v-input-filter="'free'"
           id="approve-comments"
           v-model="comments"
           rows="4"

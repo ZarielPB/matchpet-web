@@ -103,7 +103,7 @@
                   <label class="mp-label" for="celular">Celular</label>
                   <div class="relative">
                     <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">smartphone</span>
-                    <input v-model="phone" v-input-filter="'phone'" id="celular" name="celular" type="tel" inputmode="tel" required maxlength="13" autocomplete="tel" @blur="validateField('phone')" @input="validateField('phone')" class="mp-input" placeholder="Ej: 70000000" />
+                    <input v-model="phone" v-input-filter="'phone'" id="celular" name="celular" type="tel" inputmode="tel" required maxlength="8" autocomplete="tel" @blur="validateField('phone')" @input="validateField('phone')" class="mp-input" placeholder="Ej: 70000000" />
                   </div>
                   <p v-if="fieldErrors.phone" class="text-xs text-alert" role="alert">{{ fieldErrors.phone }}</p>
                 </div>
@@ -111,7 +111,7 @@
                   <label class="mp-label" for="correo">Correo electrónico</label>
                   <div class="relative">
                     <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">mail</span>
-                    <input v-model="email" id="correo" @blur="validateField('email')" @input="validateField('email')" name="correo" type="email" required class="mp-input" placeholder="ejemplo@correo.com" />
+                    <input maxlength="100" v-input-filter="'email'" v-model="email" id="correo" @blur="validateField('email')" @input="validateField('email')" name="correo" type="email" required class="mp-input" placeholder="ejemplo@correo.com" />
                   </div>
 <p v-if="fieldErrors.email" class="text-xs text-alert" role="alert">{{ fieldErrors.email }}</p>
                 </div>
@@ -123,7 +123,7 @@
                   <label class="mp-label" for="password">Contraseña</label>
                   <div class="relative">
                     <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">lock</span>
-                    <input
+                    <input maxlength="72"
                       v-model="password"
                       v-no-clip
                       id="password"
@@ -152,7 +152,7 @@
                   <label class="mp-label" for="confirm_password">Confirmar contraseña</label>
                   <div class="relative">
                     <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">lock_reset</span>
-                    <input
+                    <input maxlength="72"
                       v-model="confirmPassword"
                       v-no-clip.paste
                       id="confirm_password"

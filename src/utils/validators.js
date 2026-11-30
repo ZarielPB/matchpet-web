@@ -5,6 +5,8 @@ export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 export const validateEmail = (v) => {
   const s = String(v || '').trim()
   if (!s) return 'Escribe tu correo electrónico (ej. usuario@dominio.com).'
+  if (s.length > 100) return 'El correo no puede superar los 100 caracteres.'
+  if (/[^A-Za-z0-9._%+@-]/.test(s) && !/\s/.test(s)) return 'El correo solo puede tener letras, números y . _ % + -'
   if (/\s/.test(s)) return 'El correo no puede tener espacios.'
   if (!s.includes('@')) return 'Falta el símbolo @ (ej. usuario@dominio.com).'
   const [local, domain = ''] = s.split('@')
@@ -33,17 +35,30 @@ export const validateName = (v, label = 'El nombre') => {
   return /^\p{L}[\p{L}\s.'-]*$/u.test(s) ? '' : `${label} solo puede contener letras, espacios, punto, apóstrofe y guion.`
 }
 
-// Teléfono de Bolivia: celular (8 dígitos, 6 o 7) o fijo (7 dígitos, 2/3/4), con +591 opcional; admite espacios y guiones.
+// Teléfono de Bolivia, solo dígitos y sin código de país: celular (8 dígitos, 6 o 7) o fijo (7 dígitos, 2/3/4).
 export const validatePhone = (v) =>
-  /^(\+?591)?([67]\d{7}|[234]\d{6})$/.test(String(v || '').replace(/[\s-]/g, ''))
+  /^([67]\d{7}|[234]\d{6})$/.test(String(v || ''))
     ? ''
-    : 'Ingresa un teléfono de Bolivia: celular de 8 dígitos (empieza con 6 o 7) o fijo de 7 dígitos, con +591 opcional.'
+    : 'Ingresa tu número sin código de país: celular de 8 dígitos (empieza con 6 o 7) o fijo de 7 dígitos.'
 
 // Texto libre obligatorio (nombre de refugio, dirección, ciudad...) con límites.
+// Caracteres permitidos en nombres de refugio, razas y direcciones (sin signos como ! ? < > @ $ %).
+export const TEXT_RE = /^[\p{L}\p{N}\s.,'’&()#°ªº/-]+$/u
+// Texto largo (descripciones, mensajes): admite puntuación normal pero no símbolos de código.
+export const BLOCKED_FREE_RE = /[<>{}[\]\\|^~`$%*=+]/
+
 export const validateText = (v, label, min = 3, max = 100) => {
-  const len = String(v || '').trim().length
-  if (len < min) return `${label} debe tener al menos ${min} caracteres.`
-  return len > max ? `${label} no puede superar los ${max} caracteres.` : ''
+  const s = String(v || '').trim()
+  if (s.length < min) return `${label} debe tener al menos ${min} caracteres.`
+  if (s.length > max) return `${label} no puede superar los ${max} caracteres.`
+  return TEXT_RE.test(s) ? '' : `${label} tiene caracteres no permitidos (solo letras, números y . , - ' & ( ) # /).`
+}
+
+export const validateFree = (v, label, min = 0, max = 500) => {
+  const s = String(v || '').trim()
+  if (s.length < min) return `${label} debe tener al menos ${min} caracteres.`
+  if (s.length > max) return `${label} no puede superar los ${max} caracteres.`
+  return BLOCKED_FREE_RE.test(s) ? `${label} tiene símbolos no permitidos (< > { } [ ] \\ | ^ ~ \` $ % * = +).` : ''
 }
 
 // Edad legible de una mascota (años y/o meses); la misma en tarjeta y detalle.

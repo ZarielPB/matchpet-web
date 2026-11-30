@@ -85,7 +85,7 @@
                       <label class="mp-label" for="resp_phone">Celular de contacto</label>
                       <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-4 text-primary text-[18px] pointer-events-none">call</span>
-                        <input v-model="phone" v-input-filter="'phone'" id="resp_phone" type="tel" inputmode="tel" required maxlength="13" autocomplete="tel" @blur="validateField('phone')" @input="validateField('phone')" class="mp-input-soft" placeholder="Ej: +59170000000" />
+                        <input v-model="phone" v-input-filter="'phone'" id="resp_phone" type="tel" inputmode="tel" required maxlength="8" autocomplete="tel" @blur="validateField('phone')" @input="validateField('phone')" class="mp-input-soft" placeholder="Ej: 70000000" />
                       </div>
                       <p v-if="fieldErrors.phone" class="text-xs text-alert" role="alert">{{ fieldErrors.phone }}</p>
                     </div>
@@ -103,7 +103,7 @@
                       <label class="mp-label" for="shelter_name">Nombre del refugio / albergue</label>
                       <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-4 text-teal text-[18px] pointer-events-none">home_health</span>
-                        <input v-model="shelterName" id="shelter_name" type="text" required maxlength="100" @blur="validateField('shelterName')" @input="validateField('shelterName')" class="mp-input-soft" placeholder="Ej: Huellitas de Esperanza" />
+                        <input v-input-filter="'text'" v-model="shelterName" id="shelter_name" type="text" required maxlength="100" @blur="validateField('shelterName')" @input="validateField('shelterName')" class="mp-input-soft" placeholder="Ej: Huellitas de Esperanza" />
                       </div>
                       <p v-if="fieldErrors.shelterName" class="text-xs text-alert" role="alert">{{ fieldErrors.shelterName }}</p>
                     </div>
@@ -124,7 +124,7 @@
                       <label class="mp-label" for="shelter_address">Dirección del refugio o centro de acogida</label>
                       <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-4 text-teal text-[18px] pointer-events-none">map</span>
-                        <input v-model="address" id="shelter_address" type="text" required maxlength="150" @blur="validateField('address')" @input="validateField('address')" class="mp-input-soft" placeholder="Calle o avenida, zona o barrio" />
+                        <input v-input-filter="'text'" v-model="address" id="shelter_address" type="text" required maxlength="150" @blur="validateField('address')" @input="validateField('address')" class="mp-input-soft" placeholder="Calle o avenida, zona o barrio" />
                       </div>
                       <p v-if="fieldErrors.address" class="text-xs text-alert" role="alert">{{ fieldErrors.address }}</p>
                     </div>
@@ -142,7 +142,7 @@
                       <label class="mp-label" for="shelter_email">Correo electrónico institucional</label>
                       <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-4 text-primary text-[18px] pointer-events-none">mail</span>
-                        <input v-model="email" id="shelter_email" @blur="validateField('email')" @input="validateField('email')" type="email" required class="mp-input-soft" placeholder="contacto@refugioejemplo.org" />
+                        <input maxlength="100" v-input-filter="'email'" v-model="email" id="shelter_email" @blur="validateField('email')" @input="validateField('email')" type="email" required class="mp-input-soft" placeholder="contacto@refugioejemplo.org" />
                       </div>
 <p v-if="fieldErrors.email" class="text-xs text-alert" role="alert">{{ fieldErrors.email }}</p>
                     </div>
@@ -151,7 +151,7 @@
                         <label class="mp-label" for="shelter_pass">Contraseña</label>
                         <div class="relative flex items-center">
                           <span class="material-symbols-outlined absolute left-4 text-primary text-[18px] pointer-events-none">key</span>
-                          <input
+                          <input maxlength="72"
                             v-model="password"
                             v-no-clip
                             id="shelter_pass"
@@ -179,7 +179,7 @@
                         <label class="mp-label" for="shelter_pass_confirm">Confirmar contraseña</label>
                         <div class="relative flex items-center">
                           <span class="material-symbols-outlined absolute left-4 text-primary text-[18px] pointer-events-none">lock</span>
-                          <input
+                          <input maxlength="72"
                             v-model="confirmPassword"
                             v-no-clip.paste
                             id="shelter_pass_confirm"

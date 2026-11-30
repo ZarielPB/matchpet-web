@@ -1,6 +1,15 @@
 <template>
   <component :is="shell" :role="shellRole" title="Explorar Mascotas">
     <div class="mx-auto w-full max-w-7xl">
+      <button
+        type="button"
+        class="mb-4 inline-flex items-center gap-1 rounded-lg text-sm font-semibold text-ink-soft transition-colors hover:text-[#040404]"
+        @click="goBack"
+      >
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        Volver
+      </button>
+
       <!-- Barra de búsqueda (HU-25) -->
       <div class="relative mb-4">
         <span
@@ -9,7 +18,7 @@
         >
           search
         </span>
-        <input
+        <input v-input-filter="'free'" maxlength="60"
           v-model="searchTerm"
           type="search"
           class="w-full rounded-2xl border border-[#A3AEB9]/40 bg-white py-3.5 pl-12 pr-12 text-sm text-[#040404] placeholder-[#A3AEB9] shadow-sm transition focus:border-[#BA8C71] focus:outline-none focus:ring-2 focus:ring-[#BA8C71]/20"
@@ -182,12 +191,13 @@
 </template>
 
 <script setup>
-import { ref, h, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
-import { useRouter, RouterLink } from 'vue-router'
+import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
 import { usePetStore } from '../stores/petStore'
 import PetCard from '../components/pets/PetCard.vue'
 import DashboardLayout from '../components/layout/DashboardLayout.vue'
+import PublicShell from '../components/layout/PublicShell.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -196,7 +206,7 @@ const petStore = usePetStore()
 const searchTerm = ref('')
 let searchTimer = null
 
-// Layout: sidebar de dashboard si hay sesión, header simple si es invitado.
+// Layout: sidebar de dashboard si hay sesión, navbar de la portada si es invitado.
 const shell = computed(() => (authStore.isAuthenticated ? DashboardLayout : PublicShell))
 const shellRole = computed(() => (authStore.isAuthenticated ? authStore.userRole : 'adoptante'))
 
@@ -268,6 +278,13 @@ function clearFilters() {
   applyFilters()
 }
 
+// Sin historial (enlace directo) no hay a dónde «volver»: se va al inicio de su zona.
+function goBack() {
+  if (window.history.state?.back) return router.back()
+  const home = { adoptante: '/adoptante/dashboard', refugio: '/refugio/dashboard' }
+  router.push(home[authStore.userRole] || '/')
+}
+
 function goToDetail(pet) {
   router.push(`/mascota/${pet.id}`)
 }
@@ -281,64 +298,6 @@ async function handleToggleFavorite(pet) {
   if (!result.success) {
     favError.value = result.error
     setTimeout(() => (favError.value = ''), 4000)
-  }
-}
-
-// Header público para visitantes sin sesión (HU-23 es una ruta pública).
-const PublicShell = {
-  props: {
-    role: { type: String, default: '' },
-    title: { type: String, default: '' }
-  },
-  setup(props, { slots }) {
-    return () =>
-      h('div', { class: 'min-h-screen bg-[#FCD8B8]/20' }, [
-        h(
-          'header',
-          { class: 'sticky top-0 z-30 border-b border-[#A3AEB9]/20 bg-white/90 backdrop-blur-md' },
-          h('div', { class: 'mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5' }, [
-            h(RouterLink, { to: '/', class: 'flex items-center gap-2.5' }, () => [
-              h('span', { class: 'flex h-9 w-9 items-center justify-center rounded-xl bg-[#BA8C71] text-[#040404]' }, [
-                h(
-                  'span',
-                  { class: 'material-symbols-outlined text-[20px]', style: "font-variation-settings: 'FILL' 1" },
-                  'pets'
-                )
-              ]),
-              h('span', { class: 'font-display text-lg font-black tracking-tight text-[#040404]' }, [
-                'Match',
-                h('span', { class: 'text-[#8F6349]' }, 'Pet')
-              ])
-            ]),
-            h('div', { class: 'flex items-center gap-2' }, [
-              h(
-                RouterLink,
-                {
-                  to: '/login',
-                  class: 'rounded-xl px-4 py-2 text-sm font-semibold text-[#040404] transition hover:bg-[#FCD8B8]/50'
-                },
-                () => 'Iniciar sesión'
-              ),
-              h(
-                RouterLink,
-                {
-                  to: '/registro',
-                  class: 'rounded-xl bg-[#BA8C71] px-4 py-2 text-sm font-bold text-[#040404] shadow-sm transition hover:bg-[#E1A16C]'
-                },
-                () => 'Registrarse'
-              )
-            ])
-          ])
-        ),
-        h('main', { class: 'mx-auto max-w-7xl px-4 py-8' }, [
-          h(
-            'h1',
-            { class: 'mb-6 font-display text-2xl font-black tracking-tight text-[#040404] sm:text-3xl' },
-            props.title
-          ),
-          slots.default?.()
-        ])
-      ])
   }
 }
 

@@ -39,7 +39,7 @@
 
       <form class="flex items-end gap-2 border-t border-[#A3AEB9]/20 bg-white p-3" @submit.prevent="submit">
         <label for="chat-input" class="sr-only">Escribe tu pregunta</label>
-        <textarea
+        <textarea v-input-filter="'free'"
           id="chat-input"
           v-model="draft"
           rows="1"

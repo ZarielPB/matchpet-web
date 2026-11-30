@@ -1,16 +1,25 @@
 // Máscaras de entrada: el campo descarta los caracteres no permitidos mientras se escribe o se pega.
+// Ningún campo admite espacios al inicio; los de una línea tampoco espacios dobles.
+const lead = (s) => s.replace(/^\s+/, '')
+const oneLine = (s) => lead(s).replace(/\s{2,}/g, ' ')
 const FILTERS = {
-  name: /[^\p{L}\s.'-]/gu, // nombres de persona: solo letras
-  phone: /[^\d+]/g // teléfonos: solo dígitos y un + inicial (sin espacios ni guiones)
+  name: (s) => oneLine(s.replace(/[^\p{L}\s.'’-]/gu, '')), // nombres de persona: solo letras
+  phone: (s) => s.replace(/\D/g, '').slice(0, 8), // teléfono: solo dígitos, sin +591
+  email: (s) => s.replace(/[^A-Za-z0-9._%+@-]/g, ''), // correo: sin espacios ni símbolos raros
+  text: (s) => oneLine(s.replace(/[^\p{L}\p{N}\s.,'’&()#°ªº/-]/gu, '')), // nombres de refugio, razas, direcciones
+  free: (s) => lead(s.replace(/[<>{}[\]\\|^~`$%*=+]/g, '')) // descripciones y mensajes
 }
 
 export const vInputFilter = {
   mounted(el, { value }) {
+    const filter = FILTERS[value]
     // captura: corre antes que el v-model, que así recibe el valor ya limpio
     el.addEventListener('input', () => {
-      let clean = el.value.replace(FILTERS[value], '')
-      if (value === 'phone') clean = clean.replace(/(?!^)\+/g, '') // el + solo va al inicio
-      if (clean !== el.value) el.value = clean
+      const clean = filter(el.value)
+      if (clean === el.value) return
+      const caret = el.selectionStart
+      el.value = clean
+      try { if (caret != null) el.setSelectionRange(Math.max(0, caret - 1), Math.max(0, caret - 1)) } catch { /* type=email no admite cursor */ }
     }, true)
   }
 }

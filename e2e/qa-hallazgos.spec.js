@@ -15,7 +15,7 @@ test.describe('QA: validaciones y comportamiento', () => {
     await page.locator('input[type=password]').nth(0).fill('Clave-Segura-1')
     await page.locator('input[type=password]').nth(1).fill('Clave-Segura-1')
     await page.locator('form button[type=submit]').click()
-    await expect(page.getByText(/teléfono de Bolivia/i)).toBeVisible()
+    await expect(page.getByText(/sin código de país/i)).toBeVisible()
     await expect(page.getByText(/aceptar los términos/i)).toBeVisible()
     await expect(page).toHaveURL(/registro/)
   })
@@ -32,7 +32,7 @@ test.describe('QA: validaciones y comportamiento', () => {
     await page.locator('input[type=password]').nth(0).fill('Clave-Segura-1')
     await page.locator('input[type=password]').nth(1).fill('Clave-Segura-1')
     await page.locator('form button[type=submit]').click()
-    await expect(page.getByText(/teléfono de Bolivia/i)).toBeVisible()
+    await expect(page.getByText(/sin código de país/i)).toBeVisible()
     await expect(page.getByText(/aceptar la declaración/i)).toBeVisible()
     await expect(page).toHaveURL(/registro-refugio/)
   })
@@ -83,7 +83,7 @@ test.describe('QA: validaciones y comportamiento', () => {
     await page.locator('#phone').fill('12')
     await page.locator('#contact-message').fill('Quiero adoptar un perro')
     await page.getByRole('button', { name: /Enviar Consulta/i }).click()
-    await expect(page.getByText(/teléfono de Bolivia/i)).toBeVisible()
+    await expect(page.getByText(/sin código de país/i)).toBeVisible()
   })
 
   test('cerrar sesión limpia el estado: el siguiente usuario no ve datos del anterior', async ({ page }) => {
@@ -169,7 +169,7 @@ test.describe('QA 3: retroalimentación al instante', () => {
 
     await page.locator('#celular').pressSequentially('7 1-2 3')
     await expect(page.locator('#celular')).toHaveValue('7123') // sin espacios ni guiones
-    await expect(page.getByText(/teléfono de Bolivia/)).toBeVisible()
+    await expect(page.getByText(/sin código de país/)).toBeVisible()
 
     await page.locator('#nombre').pressSequentially('Ana Pérez')
     await page.locator('#celular').fill('71234567')
@@ -186,5 +186,62 @@ test.describe('QA 3: retroalimentación al instante', () => {
     await page.locator('#password').pressSequentially('x')
     await page.locator('#password').fill('')
     await expect(page.getByText('Escribe tu contraseña.')).toBeVisible()
+  })
+})
+
+// Portada: contacto, pie y modal de la Ley 700; máscaras y límites de los campos.
+test.describe('QA 4: portada y límites de entrada', () => {
+  test('contacto: envía, muestra la ventana de confirmación, no redirige y limpia los datos', async ({ page }) => {
+    let sent = null
+    await page.route('**/rest/v1/contact_messages*', (route) => { sent = route.request().postDataJSON(); route.fulfill({ status: 201, body: '' }) })
+    await page.goto('/')
+    await page.locator('#full-name').fill('Ana Pérez')
+    await page.locator('#phone').fill('71234567')
+    await page.locator('#email').fill('ana@gmail.com')
+    await page.locator('#contact-message').fill('Quiero adoptar un perro responsablemente.')
+    await page.getByRole('button', { name: /Enviar Consulta/i }).click()
+    await expect(page.getByRole('dialog', { name: /Mensaje enviado/i })).toBeVisible()
+    await expect(page.getByText(/Nos comunicaremos contigo/)).toBeVisible()
+    expect(sent.email).toBe('ana@gmail.com')
+    await expect(page).toHaveURL(/localhost:\d+\/$/)
+    await page.getByRole('button', { name: 'Entendido' }).click()
+    await expect(page.locator('#full-name')).toHaveValue('')
+    await expect(page.locator('#contact-message')).toHaveValue('')
+  })
+
+  test('pie: sin enlaces legales y con la cuenta y los teléfonos de contacto', async ({ page }) => {
+    await page.goto('/')
+    const footer = page.locator('footer')
+    await expect(footer.getByText('Políticas de Privacidad')).toHaveCount(0)
+    await expect(footer.getByText('Términos de Adopción')).toHaveCount(0)
+    await expect(footer.getByText('jeysisinani@gmail.com')).toBeVisible()
+    await expect(footer.getByText('69929711 / 75201345')).toBeVisible()
+  })
+
+  test('modal de la Ley 700: un solo botón de cierre y la etiqueta legible', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: /Conoce más/i }).first().click()
+    const dialog = page.getByRole('dialog', { name: /Ley 700/ })
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByText('Legislación de Bolivia')).toBeVisible()
+    await expect(dialog.getByRole('button', { name: 'Cerrar' })).toHaveCount(1)
+    await dialog.getByRole('button', { name: 'Cerrar' }).click()
+    await expect(page.getByRole('dialog', { name: /Ley 700/ })).toHaveCount(0)
+  })
+
+  test('registro: sin +591, sin espacios iniciales ni símbolos, con límites de longitud', async ({ page }) => {
+    await page.goto('/registro-refugio')
+    await page.locator('#resp_phone').pressSequentially('+591 7000-0000 99')
+    await expect(page.locator('#resp_phone')).toHaveValue('59170000') // solo dígitos y 8 como máximo
+    await page.locator('#resp_name').pressSequentially('  Ana! <Pérez>?')
+    await expect(page.locator('#resp_name')).toHaveValue('Ana Pérez')
+    await page.locator('#shelter_name').pressSequentially('  Huellitas! <b>?')
+    await expect(page.locator('#shelter_name')).toHaveValue('Huellitas b')
+    await page.locator('#shelter_email').pressSequentially(' a b!@x.com')
+    await expect(page.locator('#shelter_email')).toHaveValue('ab@x.com')
+    await page.locator('#shelter_address').fill('x'.repeat(300))
+    expect((await page.locator('#shelter_address').inputValue()).length).toBeLessThanOrEqual(150)
+    await page.locator('#shelter_name').fill('y'.repeat(300))
+    expect((await page.locator('#shelter_name').inputValue()).length).toBeLessThanOrEqual(100)
   })
 })

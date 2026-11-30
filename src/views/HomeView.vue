@@ -677,7 +677,7 @@
               Déjanos tu mensaje para iniciar tu proceso de adopción, registrar tu refugio o sumarte como voluntario en
               Bolivia.
             </p>
-            <form class="space-y-5" novalidate @submit.prevent="sendContact" @reset="contactMsg = ''; contactError = ''">
+            <form class="space-y-5" novalidate @submit.prevent="sendContact">
               <div>
                 <label class="block text-xs font-bold text-ink-soft uppercase tracking-wider mb-1" for="full-name">Nombre Completo</label>
                 <div class="relative">
@@ -708,8 +708,8 @@
                     @input="checkContact('phone')"
                     v-model="contact.phone"
                     v-input-filter="'phone'"
-                    maxlength="13"
-                    placeholder="Ej: +59170000000"
+                    maxlength="8"
+                    placeholder="Ej: 70000000"
                     type="tel"
                   >
                 </div>
@@ -719,7 +719,7 @@
                 <label class="block text-xs font-bold text-ink-soft uppercase tracking-wider mb-1" for="email">Correo Electrónico</label>
                 <div class="relative">
                   <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none" aria-hidden="true">mail</span>
-                  <input
+                  <input maxlength="100" v-input-filter="'email'"
                     class="w-full rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white pl-11 pr-4 py-3"
                     id="email"
                     name="email"
@@ -752,7 +752,7 @@
               </div>
               <div>
                 <label class="block text-xs font-bold text-ink-soft uppercase tracking-wider mb-1" for="contact-message">Mensaje</label>
-                <textarea
+                <textarea v-input-filter="'free'"
                   class="w-full rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white px-4 py-3"
                   id="contact-message"
                   name="message"
@@ -766,18 +766,19 @@
                 <p v-if="cErr.message" class="mt-1 text-xs text-alert" role="alert">{{ cErr.message }}</p>
               </div>
               <p v-if="contactError" class="text-sm text-alert" role="alert">{{ contactError }}</p>
-              <p v-if="contactMsg" class="text-sm font-semibold text-primary-deep" role="status">{{ contactMsg }}</p>
               <div class="pt-2 flex items-center gap-4">
                 <button
-                  class="px-7 py-3 rounded-xl bg-brand-primary text-brand-dark font-bold text-sm shadow-md hover:bg-primary-hover hover:-translate-y-0.5 transition-all duration-200 flex-1 sm:flex-none inline-flex items-center justify-center gap-2"
+                  class="px-7 py-3 rounded-xl bg-brand-primary text-brand-dark font-bold text-sm shadow-md hover:bg-primary-hover hover:-translate-y-0.5 transition-all duration-200 flex-1 sm:flex-none inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                   type="submit"
+                  :disabled="sendingContact"
                 >
                   <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
-                  Enviar Consulta
+                  {{ sendingContact ? 'Enviando...' : 'Enviar Consulta' }}
                 </button>
                 <button
                   class="px-6 py-3 rounded-xl bg-white border border-brand-neutral text-ink-soft font-semibold text-sm hover:bg-brand-neutral/25 transition-colors"
-                  type="reset"
+                  type="button"
+                  @click="clearContact"
                 >
                   Limpiar
                 </button>
@@ -838,19 +839,19 @@
             <!-- Contacto con iconos (antes eran emojis) -->
             <ul class="space-y-2.5 text-xs sm:text-sm text-ink-soft font-medium pt-2">
               <li>
-                <a href="mailto:contacto@matchpet.bo" class="group flex items-center gap-3 hover:text-brand-primary transition-colors">
+                <a href="mailto:jeysisinani@gmail.com" class="group flex items-center gap-3 hover:text-brand-primary transition-colors">
                   <span class="w-8 h-8 rounded-lg bg-white border border-brand-primary/20 text-brand-primary flex items-center justify-center group-hover:bg-brand-primary group-hover:text-white transition-colors duration-200 shrink-0" aria-hidden="true">
                     <span class="material-symbols-outlined text-[17px]">mail</span>
                   </span>
-                  contacto@matchpet.bo
+                  jeysisinani@gmail.com
                 </a>
               </li>
               <li>
-                <a href="tel:+59170890434" class="group flex items-center gap-3 hover:text-brand-primary transition-colors">
+                <a href="tel:+59169929711" class="group flex items-center gap-3 hover:text-brand-primary transition-colors">
                   <span class="w-8 h-8 rounded-lg bg-white border border-brand-primary/20 text-brand-primary flex items-center justify-center group-hover:bg-brand-primary group-hover:text-white transition-colors duration-200 shrink-0" aria-hidden="true">
                     <span class="material-symbols-outlined text-[17px]">call</span>
                   </span>
-                  +591 708-90434 / +591 650-38772
+                  69929711 / 75201345
                 </a>
               </li>
               <li class="flex items-center gap-3">
@@ -893,14 +894,33 @@
             <span class="material-symbols-outlined text-[15px] text-brand-primary align-middle" style="font-variation-settings: 'FILL' 1" aria-label="amor">favorite</span>
             para las mascotas.
           </p>
-          <div class="flex flex-wrap justify-center gap-6">
-            <a href="mailto:contacto@matchpet.bo?subject=Pol%C3%ADticas%20de%20privacidad" class="hover:underline">Políticas de Privacidad</a>
-            <a href="mailto:contacto@matchpet.bo?subject=T%C3%A9rminos%20de%20adopci%C3%B3n" class="hover:underline">Términos de Adopción</a>
-            <a href="mailto:contacto@matchpet.bo?subject=Seguridad" class="hover:underline">Seguridad</a>
-          </div>
         </div>
       </div>
     </footer>
+
+    <!-- ══════════ MODAL: CONSULTA ENVIADA ══════════ -->
+    <Teleport to="body">
+      <Transition name="modal">
+        <div
+          v-if="contactSent"
+          class="fixed inset-0 z-[100] flex items-center justify-center p-4"
+          role="dialog"
+          v-modal="() => (contactSent = false)"
+          aria-modal="true"
+          aria-labelledby="contact-sent-title"
+        >
+          <div class="absolute inset-0 bg-brand-dark/60 backdrop-blur-sm" aria-hidden="true" @click="contactSent = false"></div>
+          <div class="mp-modal-panel relative w-full max-w-sm rounded-3xl bg-white p-8 text-center shadow-2xl ring-1 ring-brand-primary/20">
+            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-bg-soft text-primary-deep" aria-hidden="true">
+              <span class="material-symbols-outlined text-[36px]" style="font-variation-settings: 'FILL' 1">mark_email_read</span>
+            </span>
+            <h3 id="contact-sent-title" class="mt-4 font-display text-xl font-black text-brand-dark">¡Mensaje enviado!</h3>
+            <p class="mt-2 text-sm text-ink-soft">Recibimos tu consulta. Nos comunicaremos contigo muy pronto.</p>
+            <button type="button" class="mt-6 w-full rounded-xl bg-brand-primary px-6 py-3 text-sm font-bold text-brand-dark shadow-md transition hover:bg-primary-hover" @click="contactSent = false">Entendido</button>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
 
     <!-- ══════════ MODAL: SOBRE LA LEY 700 ══════════ -->
     <Teleport to="body">
@@ -927,27 +947,18 @@
             tabindex="-1"
           >
             <!-- Cabecera -->
-            <div class="relative px-6 sm:px-8 pt-6 pb-5 bg-gradient-to-br from-brand-primary to-brand-secondary text-white shrink-0">
+            <div class="relative px-6 sm:px-8 pt-6 pb-5 bg-gradient-to-br from-brand-primary to-brand-secondary text-brand-dark shrink-0">
               <div class="absolute inset-0 paw-pattern opacity-[0.08]" aria-hidden="true"></div>
-              <button
-                type="button"
-                class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-white/15 hover:bg-white/30 flex items-center justify-center transition-colors duration-200"
-                aria-label="Cerrar"
-                @click="closeLey700"
-              >
-                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
-              </button>
-
-              <div class="relative flex items-start gap-4 pr-10">
+              <div class="relative flex items-start gap-4">
                 <span
-                  class="w-12 h-12 rounded-2xl bg-white/15 ring-1 ring-white/25 flex items-center justify-center shrink-0"
+                  class="w-12 h-12 rounded-2xl bg-white/50 ring-1 ring-brand-dark/20 flex items-center justify-center shrink-0"
                   aria-hidden="true"
                 >
                   <span class="material-symbols-outlined text-[26px]">gavel</span>
                 </span>
                 <div>
-                  <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-brand-secondary mb-1.5">
-                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-dark px-3 py-1 text-xs font-bold uppercase tracking-wider text-white mb-2">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>
                     Legislación de Bolivia
                   </span>
                   <h3 id="ley700-title" class="text-lg sm:text-2xl font-black font-display leading-tight">
@@ -1025,6 +1036,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { supabase } from '../services/supabaseClient'
 import { validateEmail, validateName, validatePhone } from '../utils/validators'
 
 /* ═══════════════════════════════════════════════════════════
@@ -1494,7 +1506,7 @@ const onScroll = () => {
    ═══════════════════════════════════════════════════════════ */
 const loggedOutMsg = ref(false)
 
-// Formulario de contacto: abre el correo del usuario con la consulta ya redactada (no hay backend de mensajes).
+// Formulario de contacto: guarda la consulta en `contact_messages` y muestra una ventana de confirmación.
 const contact = reactive({ name: '', phone: '', email: '', interest: 'Quiero adoptar responsablemente', message: '' })
 // Retroalimentación inmediata: cada campo dice qué le falta mientras se escribe.
 const cErr = reactive({ name: '', phone: '', email: '', message: '' })
@@ -1505,16 +1517,35 @@ const contactRules = {
   message: () => (contact.message.trim().length < 10 ? `El mensaje debe tener al menos 10 caracteres (te faltan ${10 - contact.message.trim().length}).` : '')
 }
 const checkContact = (field) => { cErr[field] = contactRules[field]() }
-const contactMsg = ref('')
 const contactError = ref('')
-function sendContact() {
-  contactMsg.value = ''
+const sendingContact = ref(false)
+const contactSent = ref(false)
+
+function clearContact() {
+  Object.assign(contact, { name: '', phone: '', email: '', interest: 'Quiero adoptar responsablemente', message: '' })
+  Object.keys(cErr).forEach((k) => { cErr[k] = '' })
+  contactError.value = ''
+}
+
+async function sendContact() {
   contactError.value = ''
   Object.keys(cErr).forEach(checkContact)
-  if (Object.values(cErr).some(Boolean)) return
-  const body = `Nombre: ${contact.name.trim()}\nTeléfono: ${contact.phone.trim() || '—'}\nCorreo: ${contact.email.trim()}\nInterés: ${contact.interest}\n\n${contact.message.trim()}`
-  window.location.href = `mailto:contacto@matchpet.bo?subject=${encodeURIComponent('Consulta desde MatchPet')}&body=${encodeURIComponent(body)}`
-  contactMsg.value = 'Abrimos tu aplicación de correo con la consulta lista para enviar. ¡Gracias por escribirnos!'
+  if (Object.values(cErr).some(Boolean) || sendingContact.value) return
+  sendingContact.value = true
+  const { error } = await supabase.from('contact_messages').insert({
+    name: contact.name.trim().replace(/\s+/g, ' '),
+    email: contact.email.trim(),
+    phone: contact.phone.trim() || null,
+    interest: contact.interest,
+    message: contact.message.trim()
+  })
+  sendingContact.value = false
+  if (error) {
+    contactError.value = 'No pudimos enviar tu mensaje. Revisa tu conexión e inténtalo de nuevo.'
+    return
+  }
+  clearContact()
+  contactSent.value = true
 }
 
 onMounted(() => {

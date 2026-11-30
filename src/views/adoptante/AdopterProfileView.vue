@@ -151,7 +151,7 @@
 
                 <div v-if="form.has_kids === 'true'">
                   <label for="kids-ages" class="form-label">Edades de los hijos</label>
-                  <input
+                  <input v-input-filter="'text'"
                     id="kids-ages"
                     v-model="form.kids_ages"
                     type="text"
@@ -165,7 +165,7 @@
 
                 <div v-if="form.has_other_pets === 'true'">
                   <label for="other-pets-details" class="form-label">Detalles de tus mascotas</label>
-                  <textarea
+                  <textarea v-input-filter="'free'"
                     id="other-pets-details"
                     v-model="form.other_pets_details"
                     rows="2"
@@ -173,6 +173,7 @@
                     class="form-input resize-none"
                     placeholder="Ej. Un perro mestizo de 3 años, sociable"
                   ></textarea>
+                  <p v-if="errors.other_pets_details" class="mt-1 text-xs text-alert">{{ errors.other_pets_details }}</p>
                 </div>
               </div>
             </section>
@@ -222,7 +223,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/authStore'
 import { supabase } from '../../services/supabaseClient'
 import { translateDbError } from '../../utils/errorMessages'
-import { validateName, validateText, CITIES } from '../../utils/validators'
+import { validateName, validateText, validateFree, CITIES } from '../../utils/validators'
 import DashboardLayout from '../../components/layout/DashboardLayout.vue'
 import PushToggle from '../../components/ui/PushToggle.vue'
 
@@ -303,7 +304,14 @@ function validate() {
   if (form.experience_years === '' || form.experience_years == null || !Number.isInteger(years) || years < 0 || years > 80) {
     e.experience_years = 'Ingresa un número entero de años entre 0 y 80.'
   }
-  if (form.has_kids === 'true' && !form.kids_ages.trim()) e.kids_ages = 'Indica las edades de los niños.'
+  if (form.has_kids === 'true') {
+    const kidsErr = form.kids_ages.trim() ? validateText(form.kids_ages, 'Las edades', 1, 60) : 'Indica las edades de los niños.'
+    if (kidsErr) e.kids_ages = kidsErr
+  }
+  if (form.has_other_pets === 'true') {
+    const petsErr = validateFree(form.other_pets_details, 'El detalle', 0, 300)
+    if (petsErr) e.other_pets_details = petsErr
+  }
   errors.value = e
   return Object.keys(e).length === 0
 }

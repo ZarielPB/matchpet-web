@@ -50,7 +50,7 @@
                   <span class="absolute left-3.5 flex items-center pointer-events-none text-outline">
                     <span class="material-symbols-outlined text-[18px]">lock</span>
                   </span>
-                  <input
+                  <input maxlength="72"
                     v-model="password"
                     v-no-clip
                     @input="checkPw"
@@ -80,7 +80,7 @@
                   <span class="absolute left-3.5 flex items-center pointer-events-none text-outline">
                     <span class="material-symbols-outlined text-[18px]">lock_reset</span>
                   </span>
-                  <input
+                  <input maxlength="72"
                     v-model="confirmPassword"
                     v-no-clip.paste
                     @input="checkConfirm"
@@ -144,7 +144,7 @@
               <p class="text-xs text-ink-soft flex items-center justify-center gap-1">
                 <span class="material-symbols-outlined text-[12px] text-outline">help_outline</span>
                 <span>¿No recibes el correo?</span>
-                <a href="mailto:contacto@matchpet.bo?subject=Problemas%20con%20mi%20contrase%C3%B1a" class="text-[11px] text-primary hover:underline ml-1 font-semibold">Contactar a soporte</a>
+                <a href="mailto:jeysisinani@gmail.com?subject=Problemas%20con%20mi%20contrase%C3%B1a" class="text-[11px] text-primary hover:underline ml-1 font-semibold">Contactar a soporte</a>
               </p>
             </div>
           </div>

@@ -26,7 +26,7 @@
         <input id="note-date" v-model="date" type="date" :max="today()" class="h-12 w-full rounded-xl border border-edge bg-white px-3 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
 
         <label for="note-text" class="mp-label mt-4">Observaciones *</label>
-        <textarea
+        <textarea v-input-filter="'free'"
           id="note-text"
           v-model="text"
           rows="4"

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { supabase } from '../services/supabaseClient'
 import { useAuthStore } from './authStore'
+import { BLOCKED_FREE_RE } from '../utils/validators'
 import { toUserError } from './petStore'
 
 export const APPLICATION_STATUS = {
@@ -79,8 +80,8 @@ export const useApplicationStore = defineStore('applications', () => {
     error.value = ''
     try {
       const text = String(message || '').trim()
-      if (text.length < MESSAGE_MIN || text.length > MESSAGE_MAX) {
-        const err = new Error(`El mensaje debe tener entre ${MESSAGE_MIN} y ${MESSAGE_MAX} caracteres.`)
+      if (text.length < MESSAGE_MIN || text.length > MESSAGE_MAX || BLOCKED_FREE_RE.test(text)) {
+        const err = new Error(`El mensaje debe tener entre ${MESSAGE_MIN} y ${MESSAGE_MAX} caracteres y no usar símbolos como < > { } $ % * =.`)
         err.isFormError = true
         throw err
       }

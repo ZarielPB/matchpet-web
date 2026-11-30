@@ -5,7 +5,7 @@
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label for="pet-name" class="form-label">Nombre *</label>
-          <input
+          <input v-input-filter="'text'"
             id="pet-name"
             v-model="form.name"
             maxlength="60"
@@ -37,7 +37,7 @@
 
         <div>
           <label for="pet-breed" class="form-label">Raza</label>
-          <input
+          <input v-input-filter="'text'"
             id="pet-breed"
             v-model="form.breed"
             maxlength="60"
@@ -45,6 +45,7 @@
             class="form-input"
             placeholder="Ej. Labrador (opcional)"
           />
+          <p v-if="errors.breed" class="mt-1 text-xs text-alert">{{ errors.breed }}</p>
         </div>
 
         <div>
@@ -115,7 +116,7 @@
 
         <div>
           <label for="pet-health" class="form-label">Estado de salud *</label>
-          <input
+          <input v-input-filter="'text'"
             id="pet-health"
             v-model="form.health_status"
             maxlength="100"
@@ -130,7 +131,7 @@
 
         <div class="sm:col-span-2">
           <label for="pet-temperament" class="form-label">Temperamento</label>
-          <textarea
+          <textarea v-input-filter="'free'"
             id="pet-temperament"
             v-model="form.temperament"
             maxlength="100"
@@ -142,7 +143,7 @@
 
         <div class="sm:col-span-2">
           <label for="pet-description" class="form-label">Descripción *</label>
-          <textarea
+          <textarea v-input-filter="'free'"
             id="pet-description"
             v-model="form.description"
             maxlength="1000"
@@ -175,7 +176,7 @@
 
         <div class="sm:col-span-2">
           <label for="pet-requirements" class="form-label">Requisitos del hogar</label>
-          <textarea
+          <textarea v-input-filter="'free'"
             id="pet-requirements"
             v-model="form.requirements"
             maxlength="500"
@@ -183,6 +184,7 @@
             class="form-input resize-none"
             placeholder="Ej. Requiere espacio amplio, ideal con experiencia"
           ></textarea>
+          <p v-if="errors.requirements" class="mt-1 text-xs text-alert">{{ errors.requirements }}</p>
         </div>
       </div>
 
@@ -338,6 +340,7 @@
 <script setup>
 import { ref, reactive, computed, onBeforeUnmount, watch } from 'vue'
 import { IMAGE_TYPES, MAX_IMAGES_PER_PET } from '../../stores/petStore'
+import { validateText, validateFree } from '../../utils/validators'
 
 const props = defineProps({
   initialData: { type: Object, default: null },
@@ -497,7 +500,10 @@ function setError(key, message) {
 
 function validate() {
   const e = {}
-  if (form.name.trim().length < 2) e.name = 'El nombre debe tener al menos 2 caracteres.'
+  const nameErr = validateText(form.name, 'El nombre', 2, 60)
+  if (nameErr) e.name = nameErr
+  const breedErr = form.breed.trim() ? validateText(form.breed, 'La raza', 2, 60) : ''
+  if (breedErr) e.breed = breedErr
   if (!form.species) e.species = 'Selecciona una especie.'
   if (form.age_years === '' || form.age_years == null || Number.isNaN(Number(form.age_years)) || form.age_years < 0 || form.age_years > 30 || !Number.isInteger(Number(form.age_years))) {
     e.age_years = 'Ingresa una edad válida en años (entero de 0 a 30).'
@@ -513,9 +519,11 @@ function validate() {
   }
   if (!form.size) e.size = 'Selecciona un tamaño.'
   if (!form.health_status.trim()) e.health_status = 'El estado de salud es obligatorio.'
-  if (form.description.trim().length < 20) {
-    e.description = 'La descripción debe tener al menos 20 caracteres.'
-  }
+  else if (validateText(form.health_status, 'El estado de salud', 2, 100)) e.health_status = validateText(form.health_status, 'El estado de salud', 2, 100)
+  const descErr = validateFree(form.description, 'La descripción', 20, 1000)
+  if (descErr) e.description = descErr
+  const reqErr = validateFree(form.requirements, 'Los requisitos', 0, 500) || validateFree(form.temperament, 'El temperamento', 0, 100)
+  if (reqErr) e.requirements = reqErr
   if (!isEdit.value && selected.value.length === 0) e.images = 'Debes cargar al menos una imagen.'
   errors.value = e
   return Object.keys(e).length === 0

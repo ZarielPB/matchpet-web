@@ -120,6 +120,9 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+  // Los enlaces del navbar público (/#contacto) llegan desde otras pantallas.
+  scrollBehavior: (to, from, saved) =>
+    saved || (to.hash ? { el: to.hash, top: 80 } : { top: 0 })
 })
 
 function dashboardFor(role) {

@@ -71,7 +71,7 @@
                   <label class="mp-label" for="email">Correo electrónico</label>
                   <div class="relative">
                     <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none">mail</span>
-                    <input
+                    <input maxlength="100" v-input-filter="'email'"
                       v-model="email"
                       type="email"
                       required
@@ -89,7 +89,7 @@
                   <label class="mp-label" for="password">Contraseña</label>
                   <div class="relative">
                     <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none">lock</span>
-                    <input
+                    <input maxlength="72"
                       v-model="password"
                       :type="showPassword ? 'text' : 'password'"
                       required
@@ -159,7 +159,7 @@
                   <label class="mp-label" for="resetEmail">Correo electrónico</label>
                   <div class="relative">
                     <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none">mail</span>
-                    <input
+                    <input maxlength="100" v-input-filter="'email'"
                       v-model="resetEmail"
                       type="email"
                       required

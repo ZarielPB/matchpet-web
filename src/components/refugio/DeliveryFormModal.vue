@@ -25,7 +25,7 @@
         </fieldset>
 
         <label for="delivery-notes" class="mp-label mt-4">Observaciones</label>
-        <textarea
+        <textarea v-input-filter="'free'"
           id="delivery-notes"
           v-model="observations"
           rows="3"

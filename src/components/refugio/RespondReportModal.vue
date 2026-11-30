@@ -10,7 +10,7 @@
         <AttachmentPreview :path="report.image_url" />
 
         <label for="respond-text" class="mp-label mt-4">Orientación para el adoptante *</label>
-        <textarea
+        <textarea v-input-filter="'free'"
           id="respond-text"
           v-model="response"
           rows="4"

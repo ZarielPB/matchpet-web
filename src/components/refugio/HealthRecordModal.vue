@@ -21,7 +21,7 @@
         </div>
 
         <label for="health-name" class="mp-label mt-4">Nombre *</label>
-        <input id="health-name" v-model="name" type="text" maxlength="80" class="h-12 w-full rounded-xl border border-edge bg-white px-3 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="Ej: Vacuna múltiple, Desparasitación" />
+        <input v-input-filter="'text'" id="health-name" v-model="name" type="text" maxlength="80" class="h-12 w-full rounded-xl border border-edge bg-white px-3 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="Ej: Vacuna múltiple, Desparasitación" />
 
         <label for="health-due" class="mp-label mt-4">Fecha programada *</label>
         <input id="health-due" v-model="due" type="date" class="h-12 w-full rounded-xl border border-edge bg-white px-3 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
