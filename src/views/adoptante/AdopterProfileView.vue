@@ -23,7 +23,7 @@
             {{ initials }}
           </div>
 
-          <h1 class="text-2xl font-black text-[#040404]">
+          <h1 class="break-words text-2xl font-black text-[#040404] [overflow-wrap:anywhere]">
             {{ fullName || 'Mi Perfil de Adoptante' }}
           </h1>
           <p class="mt-1 text-sm text-ink-soft">

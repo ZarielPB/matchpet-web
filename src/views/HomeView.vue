@@ -664,151 +664,59 @@
       </div>
     </section>
 
-    <!-- ══════════ CONTACTO ══════════ -->
-    <section id="contacto" class="mp-section py-20 bg-white">
+    <!-- ══════════ PREGUNTAS FRECUENTES ══════════ -->
+    <section id="faq" class="mp-section py-20 bg-white">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div v-reveal data-reveal="left" class="lg:col-span-6 bg-brand-bg-soft/40 p-8 sm:p-10 rounded-3xl border border-brand-primary/15 shadow-soft">
-            <div class="flex items-center gap-2 mb-2">
-              <span class="text-brand-dark font-black text-2xl font-display">CONTÁCTANOS</span>
-              <span class="material-symbols-outlined text-brand-primary text-[22px]" style="font-variation-settings: 'FILL' 1" aria-hidden="true">pets</span>
-            </div>
-            <p class="text-ink-soft text-sm mb-8">
-              Déjanos tu mensaje para iniciar tu proceso de adopción, registrar tu refugio o sumarte como voluntario en
-              Bolivia.
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div v-reveal data-reveal="left" class="lg:col-span-7">
+            <span class="inline-flex items-center gap-2 rounded-full bg-brand-bg-soft px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-deep">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">help</span>
+              Preguntas frecuentes
+            </span>
+            <h2 class="mt-4 font-display text-3xl sm:text-4xl font-black tracking-tight text-brand-dark">
+              Resuelve tus dudas antes de adoptar
+            </h2>
+            <p class="mt-3 max-w-xl text-sm sm:text-base text-ink-soft">
+              Lo que más nos preguntan adoptantes y refugios de La Paz, El Alto, Cochabamba y Santa Cruz.
             </p>
-            <form class="space-y-5" novalidate @submit.prevent="sendContact">
-              <div>
-                <label class="block text-xs font-bold text-ink-soft uppercase tracking-wider mb-1" for="full-name">Nombre Completo</label>
-                <div class="relative">
-                  <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none" aria-hidden="true">person</span>
-                  <input
-                    class="w-full rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white pl-11 pr-4 py-3"
-                    id="full-name"
-                    name="full-name"
-                    @input="checkContact('name')"
-                    v-model="contact.name"
-                    v-input-filter="'name'"
-                    required
-                    maxlength="80"
-                    placeholder="Ej: Patricia Mendoza"
-                    type="text"
-                  >
-                </div>
-                <p v-if="cErr.name" class="mt-1 text-xs text-alert" role="alert">{{ cErr.name }}</p>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-ink-soft uppercase tracking-wider mb-1" for="phone">Número de Teléfono / WhatsApp</label>
-                <div class="relative">
-                  <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none" aria-hidden="true">call</span>
-                  <input
-                    class="w-full rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white pl-11 pr-4 py-3"
-                    id="phone"
-                    name="phone"
-                    @input="checkContact('phone')"
-                    v-model="contact.phone"
-                    v-input-filter="'phone'"
-                    maxlength="8"
-                    placeholder="Ej: 70000000"
-                    type="tel"
-                  >
-                </div>
-                <p v-if="cErr.phone" class="mt-1 text-xs text-alert" role="alert">{{ cErr.phone }}</p>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-ink-soft uppercase tracking-wider mb-1" for="email">Correo Electrónico</label>
-                <div class="relative">
-                  <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none" aria-hidden="true">mail</span>
-                  <input maxlength="100" v-input-filter="'email'"
-                    class="w-full rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white pl-11 pr-4 py-3"
-                    id="email"
-                    name="email"
-                    @input="checkContact('email')"
-                    v-model="contact.email"
-                    required
-                    placeholder="ejemplo@correo.com"
-                    type="email"
-                  >
-                </div>
-                <p v-if="cErr.email" class="mt-1 text-xs text-alert" role="alert">{{ cErr.email }}</p>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-ink-soft uppercase tracking-wider mb-1" for="interest">Interés principal</label>
-                <div class="relative">
-                  <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none" aria-hidden="true">tune</span>
-                  <select
-                    class="w-full appearance-none rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white pl-11 pr-10 py-3"
-                    id="interest"
-                    name="interest"
-                    v-model="contact.interest"
-                  >
-                    <option>Quiero adoptar responsablemente</option>
-                    <option>Soy un albergue / refugio y quiero registrarme</option>
-                    <option>Quiero ser voluntario o casa de acogida</option>
-                    <option>Apoyo y donaciones a refugios certificados</option>
-                  </select>
-                  <span class="material-symbols-outlined absolute right-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none" aria-hidden="true">expand_more</span>
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-ink-soft uppercase tracking-wider mb-1" for="contact-message">Mensaje</label>
-                <textarea v-input-filter="'free'"
-                  class="w-full rounded-xl border-brand-neutral text-sm focus:border-brand-primary focus:ring-brand-primary bg-white px-4 py-3"
-                  id="contact-message"
-                  name="message"
-                  @input="checkContact('message')"
-                  v-model="contact.message"
-                  required
-                  rows="4"
-                  maxlength="500"
-                  placeholder="Cuéntanos en qué podemos ayudarte (mínimo 10 caracteres)"
-                ></textarea>
-                <p v-if="cErr.message" class="mt-1 text-xs text-alert" role="alert">{{ cErr.message }}</p>
-              </div>
-              <p v-if="contactError" class="text-sm text-alert" role="alert">{{ contactError }}</p>
-              <div class="pt-2 flex items-center gap-4">
-                <button
-                  class="px-7 py-3 rounded-xl bg-brand-primary text-brand-dark font-bold text-sm shadow-md hover:bg-primary-hover hover:-translate-y-0.5 transition-all duration-200 flex-1 sm:flex-none inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
-                  type="submit"
-                  :disabled="sendingContact"
-                >
-                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
-                  {{ sendingContact ? 'Enviando...' : 'Enviar Consulta' }}
-                </button>
-                <button
-                  class="px-6 py-3 rounded-xl bg-white border border-brand-neutral text-ink-soft font-semibold text-sm hover:bg-brand-neutral/25 transition-colors"
-                  type="button"
-                  @click="clearContact"
-                >
-                  Limpiar
-                </button>
-              </div>
-            </form>
+            <div class="mt-8 space-y-3">
+              <details
+                v-for="item in faqs"
+                :key="item.q"
+                class="group rounded-2xl border border-brand-primary/15 bg-brand-bg-soft/30 px-5 py-4 shadow-sm transition open:bg-white open:shadow-soft"
+              >
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-base font-bold text-brand-dark [&::-webkit-details-marker]:hidden">
+                  <span class="flex items-center gap-3">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-primary-deep ring-1 ring-brand-primary/20" aria-hidden="true">
+                      <span class="material-symbols-outlined text-[20px]">{{ item.icon }}</span>
+                    </span>
+                    {{ item.q }}
+                  </span>
+                  <span class="material-symbols-outlined shrink-0 text-primary-deep transition-transform duration-200 group-open:rotate-180" aria-hidden="true">expand_more</span>
+                </summary>
+                <p class="mt-3 pl-12 text-sm leading-relaxed text-ink-soft">{{ item.a }}</p>
+              </details>
+            </div>
           </div>
 
-          <div class="lg:col-span-6 flex flex-col items-center justify-center text-center" v-reveal data-reveal="right">
-            <div class="relative max-w-md w-full">
-              <div class="relative w-72 h-72 sm:w-80 sm:h-80 mx-auto rounded-full p-2 bg-gradient-to-tr from-brand-primary via-brand-secondary to-brand-secondary shadow-2xl">
-                <img
-                  src="/dogBlack.png"
-                  alt="Mascota rescatada en brazos de un voluntario"
-                  class="w-full h-full object-cover rounded-full"
-                  loading="lazy"
-                />
-              </div>
-              <div class="mt-8 bg-brand-bg-soft/50 rounded-2xl p-5 border border-brand-primary/15 max-w-sm mx-auto shadow-sm">
-                <div class="flex items-center gap-2.5">
-                  <span
-                    class="w-9 h-9 rounded-xl bg-white text-brand-primary border border-brand-primary/20 flex items-center justify-center shrink-0"
-                    aria-hidden="true"
-                  >
-                    <span class="material-symbols-outlined text-[20px]">verified_user</span>
-                  </span>
-                  <h4 class="font-bold text-brand-primary text-sm">Adopciones Seguras y Conscientes</h4>
+          <div v-reveal data-reveal="right" class="lg:col-span-5 lg:sticky lg:top-28">
+            <div class="overflow-hidden rounded-3xl border border-brand-primary/15 bg-gradient-to-br from-primary-deep via-brand-primary to-brand-secondary p-1.5 shadow-2xl">
+              <div class="rounded-[1.4rem] bg-white p-6 text-center sm:p-8">
+                <div class="mx-auto h-48 w-48 rounded-full bg-gradient-to-tr from-brand-primary to-brand-secondary p-1.5 shadow-lg sm:h-56 sm:w-56">
+                  <img src="/dogBlack.png" alt="Mascota rescatada en brazos de un voluntario" class="h-full w-full rounded-full object-cover" loading="lazy" />
                 </div>
-                <p class="text-xs text-ink-soft mt-3 leading-relaxed">
-                  Validamos cada solicitud para proteger la vida, integridad y salud de cada mascota en Bolivia.
-                </p>
+                <h3 class="mt-6 font-display text-xl font-black text-brand-dark">Tu próximo compañero te espera</h3>
+                <p class="mt-2 text-sm text-ink-soft">Crea tu cuenta, completa el cuestionario y descubre qué mascota encaja con tu hogar.</p>
+                <div class="mt-6 flex flex-col gap-3">
+                  <router-link to="/registro" class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 py-3 text-sm font-bold text-brand-dark shadow-md transition hover:-translate-y-0.5 hover:bg-primary-hover">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                    Quiero adoptar
+                  </router-link>
+                  <router-link to="/registro-refugio" class="inline-flex items-center justify-center gap-2 rounded-xl border border-brand-primary/30 bg-white px-6 py-3 text-sm font-bold text-primary-deep transition hover:bg-brand-bg-soft/60">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home_work</span>
+                    Registrar mi refugio
+                  </router-link>
+                </div>
               </div>
             </div>
           </div>
@@ -881,7 +789,7 @@
               <li><a href="#empresa" class="hover:text-brand-primary transition">Sobre Nosotros</a></li>
               <li><a href="#discovery" class="hover:text-brand-primary transition">Descúbrelos</a></li>
               <li><a href="#testimonios" class="hover:text-brand-primary transition">Casos de Éxito</a></li>
-              <li><a href="#contacto" class="hover:text-brand-primary transition">Contacto</a></li>
+              <li><a href="#faq" class="hover:text-brand-primary transition">Preguntas frecuentes</a></li>
             </ul>
           </div>
 
@@ -897,30 +805,6 @@
         </div>
       </div>
     </footer>
-
-    <!-- ══════════ MODAL: CONSULTA ENVIADA ══════════ -->
-    <Teleport to="body">
-      <Transition name="modal">
-        <div
-          v-if="contactSent"
-          class="fixed inset-0 z-[100] flex items-center justify-center p-4"
-          role="dialog"
-          v-modal="() => (contactSent = false)"
-          aria-modal="true"
-          aria-labelledby="contact-sent-title"
-        >
-          <div class="absolute inset-0 bg-brand-dark/60 backdrop-blur-sm" aria-hidden="true" @click="contactSent = false"></div>
-          <div class="mp-modal-panel relative w-full max-w-sm rounded-3xl bg-white p-8 text-center shadow-2xl ring-1 ring-brand-primary/20">
-            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-bg-soft text-primary-deep" aria-hidden="true">
-              <span class="material-symbols-outlined text-[36px]" style="font-variation-settings: 'FILL' 1">mark_email_read</span>
-            </span>
-            <h3 id="contact-sent-title" class="mt-4 font-display text-xl font-black text-brand-dark">¡Mensaje enviado!</h3>
-            <p class="mt-2 text-sm text-ink-soft">Recibimos tu consulta. Nos comunicaremos contigo muy pronto.</p>
-            <button type="button" class="mt-6 w-full rounded-xl bg-brand-primary px-6 py-3 text-sm font-bold text-brand-dark shadow-md transition hover:bg-primary-hover" @click="contactSent = false">Entendido</button>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
 
     <!-- ══════════ MODAL: SOBRE LA LEY 700 ══════════ -->
     <Teleport to="body">
@@ -1035,9 +919,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import { supabase } from '../services/supabaseClient'
-import { validateEmail, validateName, validatePhone } from '../utils/validators'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 
 /* ═══════════════════════════════════════════════════════════
    CONFIGURACIÓN
@@ -1062,7 +944,15 @@ const navLinks = [
   { target: 'empresa', label: 'Nosotros', icon: 'info' },
   { target: 'como-funciona', label: '¿Cómo funciona?', icon: 'route' },
   { target: 'discovery', label: 'Descúbrelos', icon: 'pets' },
-  { target: 'contacto', label: 'Contacto', icon: 'mail' },
+  { target: 'faq', label: 'Preguntas', icon: 'help' },
+]
+
+const faqs = [
+  { icon: 'payments', q: '¿Adoptar tiene algún costo?', a: 'La adopción en sí no se vende: cada refugio puede pedir una cuota de recuperación para vacunas y cuidados. Lo verás en la ficha antes de solicitar.' },
+  { icon: 'checklist', q: '¿Qué necesito para solicitar una adopción?', a: 'Crear tu cuenta, completar tu perfil y el cuestionario de compatibilidad. Con eso podrás enviar una solicitud con un mensaje para el refugio.' },
+  { icon: 'psychology', q: '¿Cómo funciona el match de compatibilidad?', a: 'Comparamos tu espacio, tu tiempo disponible y tu experiencia con las necesidades de cada mascota, y te mostramos primero las que mejor encajan.' },
+  { icon: 'schedule', q: '¿Cuánto tarda el proceso?', a: 'El refugio revisa tu solicitud y te avisa en la plataforma. Si es aprobada, coordinan la entrega y después te acompañan con seguimiento.' },
+  { icon: 'home_work', q: '¿Cómo registro mi refugio?', a: 'Elige «Registrar mi refugio», completa los datos de la organización y publica a tus mascotas con fotos para que los adoptantes las encuentren.' },
 ]
 
 const pillars = [
@@ -1505,48 +1395,6 @@ const onScroll = () => {
    CICLO DE VIDA
    ═══════════════════════════════════════════════════════════ */
 const loggedOutMsg = ref(false)
-
-// Formulario de contacto: guarda la consulta en `contact_messages` y muestra una ventana de confirmación.
-const contact = reactive({ name: '', phone: '', email: '', interest: 'Quiero adoptar responsablemente', message: '' })
-// Retroalimentación inmediata: cada campo dice qué le falta mientras se escribe.
-const cErr = reactive({ name: '', phone: '', email: '', message: '' })
-const contactRules = {
-  name: () => validateName(contact.name, 'El nombre'),
-  phone: () => (contact.phone.trim() ? validatePhone(contact.phone) : ''),
-  email: () => validateEmail(contact.email),
-  message: () => (contact.message.trim().length < 10 ? `El mensaje debe tener al menos 10 caracteres (te faltan ${10 - contact.message.trim().length}).` : '')
-}
-const checkContact = (field) => { cErr[field] = contactRules[field]() }
-const contactError = ref('')
-const sendingContact = ref(false)
-const contactSent = ref(false)
-
-function clearContact() {
-  Object.assign(contact, { name: '', phone: '', email: '', interest: 'Quiero adoptar responsablemente', message: '' })
-  Object.keys(cErr).forEach((k) => { cErr[k] = '' })
-  contactError.value = ''
-}
-
-async function sendContact() {
-  contactError.value = ''
-  Object.keys(cErr).forEach(checkContact)
-  if (Object.values(cErr).some(Boolean) || sendingContact.value) return
-  sendingContact.value = true
-  const { error } = await supabase.from('contact_messages').insert({
-    name: contact.name.trim().replace(/\s+/g, ' '),
-    email: contact.email.trim(),
-    phone: contact.phone.trim() || null,
-    interest: contact.interest,
-    message: contact.message.trim()
-  })
-  sendingContact.value = false
-  if (error) {
-    contactError.value = 'No pudimos enviar tu mensaje. Revisa tu conexión e inténtalo de nuevo.'
-    return
-  }
-  clearContact()
-  contactSent.value = true
-}
 
 onMounted(() => {
   try {

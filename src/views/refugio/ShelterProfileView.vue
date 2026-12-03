@@ -57,7 +57,7 @@
             {{ shelterInitial }}
           </div>
 
-          <h1 class="text-2xl font-black text-[#040404]">
+          <h1 class="break-words text-2xl font-black text-[#040404] [overflow-wrap:anywhere]">
             {{ form.shelter_name || 'Perfil del Refugio' }}
           </h1>
           <p class="mt-1 text-sm text-ink-soft">

@@ -75,17 +75,6 @@ test.describe('QA: validaciones y comportamiento', () => {
     await expect(page).toHaveURL(/login\?redirect=/)
   })
 
-  test('formulario de contacto: valida antes de abrir el correo', async ({ page }) => {
-    await page.goto('/')
-    await page.locator('#email').fill('ana@matchpet.test')
-    await page.locator('#full-name').pressSequentially('Ana9')
-    await expect(page.locator('#full-name')).toHaveValue('Ana')
-    await page.locator('#phone').fill('12')
-    await page.locator('#contact-message').fill('Quiero adoptar un perro')
-    await page.getByRole('button', { name: /Enviar Consulta/i }).click()
-    await expect(page.getByText(/sin código de país/i)).toBeVisible()
-  })
-
   test('cerrar sesión limpia el estado: el siguiente usuario no ve datos del anterior', async ({ page }) => {
     await page.goto('/login')
     await page.locator('input[type=email]').fill(creds.adoptante.email)
@@ -189,24 +178,13 @@ test.describe('QA 3: retroalimentación al instante', () => {
   })
 })
 
-// Portada: contacto, pie y modal de la Ley 700; máscaras y límites de los campos.
+// Portada: preguntas frecuentes, pie y modal de la Ley 700; máscaras y límites de los campos.
 test.describe('QA 4: portada y límites de entrada', () => {
-  test('contacto: envía, muestra la ventana de confirmación, no redirige y limpia los datos', async ({ page }) => {
-    let sent = null
-    await page.route('**/rest/v1/contact_messages*', (route) => { sent = route.request().postDataJSON(); route.fulfill({ status: 201, body: '' }) })
+  test('preguntas frecuentes: se despliega la respuesta y no queda formulario de contacto', async ({ page }) => {
     await page.goto('/')
-    await page.locator('#full-name').fill('Ana Pérez')
-    await page.locator('#phone').fill('71234567')
-    await page.locator('#email').fill('ana@gmail.com')
-    await page.locator('#contact-message').fill('Quiero adoptar un perro responsablemente.')
-    await page.getByRole('button', { name: /Enviar Consulta/i }).click()
-    await expect(page.getByRole('dialog', { name: /Mensaje enviado/i })).toBeVisible()
-    await expect(page.getByText(/Nos comunicaremos contigo/)).toBeVisible()
-    expect(sent.email).toBe('ana@gmail.com')
-    await expect(page).toHaveURL(/localhost:\d+\/$/)
-    await page.getByRole('button', { name: 'Entendido' }).click()
-    await expect(page.locator('#full-name')).toHaveValue('')
-    await expect(page.locator('#contact-message')).toHaveValue('')
+    await expect(page.locator('#contact-message')).toHaveCount(0)
+    await page.getByText('¿Adoptar tiene algún costo?').click()
+    await expect(page.getByText(/cuota de recuperación/)).toBeVisible()
   })
 
   test('pie: sin enlaces legales y con la cuenta y los teléfonos de contacto', async ({ page }) => {

@@ -97,6 +97,6 @@ const navLinks = [
   { target: 'empresa', label: 'Nosotros', icon: 'info' },
   { target: 'como-funciona', label: '¿Cómo funciona?', icon: 'route' },
   { target: 'discovery', label: 'Descúbrelos', icon: 'pets' },
-  { target: 'contacto', label: 'Contacto', icon: 'mail' }
+  { target: 'faq', label: 'Preguntas', icon: 'help' }
 ]
 </script>
